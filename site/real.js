@@ -38,7 +38,9 @@ const LINEZ=['ice','gorge','ruins'];
 let rfT=-1;   // 마지막으로 못의 반사를 그린 때
 // 제너레이터다: 형상을 만드는 긴 일 사이사이에 yield 하고, main.js 가 그때마다 화면을 쉬게 한다(zpk.js 의 slowly)
 // 유적의 그림자 지도. 유적 들머리의 땅 한 조각은 숲 구역의 것이라, 경계 가까이에서는 이것을 함께 읽어 아치의 그림자가 경계선에서 끊기지 않는다
-const RSH={sh2:{value:null},u2:{value:new THREE.Vector3()},v2:{value:new THREE.Vector3()},c2:{value:new THREE.Vector3()},d2:{value:new THREE.Vector3()},p2:{value:new THREE.Vector4(1,1,0,1)},o2:{value:0}};
+// 빈 그림자 지도: 유적이 아직 올라오지 않았을 때 숲의 땅이 읽는다. 자리를 비워 두면(null) 그래픽 장치가 땅 그리기를 통째로 버려 길이 사라진다
+const NOSH=new THREE.DataTexture(new Uint16Array([0]),1,1,THREE.DepthFormat,THREE.UnsignedShortType);NOSH.internalFormat='DEPTH_COMPONENT16';NOSH.compareFunction=THREE.GreaterEqualCompare;NOSH.needsUpdate=true;
+const RSH={sh2:{value:NOSH},u2:{value:new THREE.Vector3()},v2:{value:new THREE.Vector3()},c2:{value:new THREE.Vector3()},d2:{value:new THREE.Vector3()},p2:{value:new THREE.Vector4(1,1,0,1)},o2:{value:0}};
 export function* make(p,base,plants,lm=[],tour=null){
  if(p.info.zone==='ruins')yield* prep(p);   // 새로 세운 물길의 해 그림자를 찍고 풀과 바닥을 손본다
  const CO=tour&&(p.info.zone||'gorge')==='gorge'?yield* corner(p,tour):null;   // 모퉁이 벽을 잇는 기둥. 그림자 그림을 올리기 전에 만든다
@@ -48,7 +50,7 @@ export function* make(p,base,plants,lm=[],tour=null){
  const H=p.info,GO=(H.zone||'gorge')==='gorge',h=H.shadow,G=new THREE.Group(),own=[],V3=a=>new THREE.Vector3(...a);
  const LP=GO&&p.meshes.some(m=>m.mat==='brook')&&h.data?yield* lip(p,h,new Uint16Array(h.data.buffer,h.data.byteOffset,h.w*h.h),stamp):null;   // 위 폭포의 턱: 벼랑 위 개울과 물줄기 사이를 메우는 기둥과 물
  const sh=new THREE.DataTexture(new Uint16Array(h.data.buffer,h.data.byteOffset,h.w*h.h),h.w,h.h,THREE.DepthFormat,THREE.UnsignedShortType);sh.internalFormat='DEPTH_COMPONENT16';sh.compareFunction=THREE.GreaterEqualCompare;sh.minFilter=sh.magFilter=THREE.LinearFilter;sh.needsUpdate=true;own.push(sh);h.data=null;
- if(H.zone==='ruins'){RSH.sh2.value=sh;RSH.u2.value.set(...h.u);RSH.v2.value.set(...h.v);RSH.c2.value.set(...h.c);RSH.d2.value.set(...H.sundir);RSH.p2.value.set(h.sz,h.h/h.w,h.d0,h.ds);RSH.o2.value=1;own.push({dispose(){if(RSH.sh2.value===sh){RSH.sh2.value=null;RSH.o2.value=0}}})}
+ if(H.zone==='ruins'){RSH.sh2.value=sh;RSH.u2.value.set(...h.u);RSH.v2.value.set(...h.v);RSH.c2.value.set(...h.c);RSH.d2.value.set(...H.sundir);RSH.p2.value.set(h.sz,h.h/h.w,h.d0,h.ds);RSH.o2.value=1;own.push({dispose(){if(RSH.sh2.value===sh){RSH.sh2.value=NOSH;RSH.o2.value=0}}})}
  const U={...base,sh:{value:sh},su:{value:V3(h.u)},sv:{value:V3(h.v)},sc_:{value:V3(h.c)},sp:{value:new THREE.Vector4(h.sz,h.h/h.w,h.d0,h.ds)},sd:{value:V3(H.sundir)},scol:{value:V3(H.suncol)},pl:{value:plants},px:{value:1},ctr:{value:GO?new THREE.Vector3(178,25.7,-76):new THREE.Vector3(0,-1e4,0)}};
  // 협곡의 상호작용(act/gorge.js 가 채운다). 처음 값은 모두 '아무 일 없음'이다
  const V4=(n,w=0)=>Array.from({length:n},()=>new THREE.Vector4(0,0,0,w));Object.assign(U,{fw:{value:V4(32,1)},fv:{value:V4(32)},gW:{value:V4(1)[0]},fC:{value:V4(1)[0]},fI:{value:new THREE.Vector4(0,0,-99,0)},fL:{value:V4(1)[0]},fM:{value:V4(1)[0]},...(H.zone==='forest'?RSH:{}),fG:{value:new THREE.Vector4(0,0,-99,0)},fH:{value:V4(1)[0]},bM:{value:new THREE.Matrix4().makeScale(0,0,0)},bL:{value:V4(2)}});U.bM.value.elements[15]=0;
@@ -279,7 +281,7 @@ void main(){K=col;Q=textureMatrix*vec4(position,1.);P=(modelMatrix*vec4(position
  const leafM=k=>new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,alphaToCoverage:!/^(grass|turf|tuft)$/.test(k),defines:{GR:/^(grass|turf|tuft)$/.test(k)?1:0,VI:k==='vine'?1:0,FE:k==='fern'||k==='broad'?1:0,HT:tall(k).toFixed(3)},vertexShader:FIELD+BODY+`attribute vec3 iP,iN,iL;attribute vec4 iC;${/^(grass|turf|tuft)$/.test(k)?'attribute vec3 eP;':''}varying vec3 P,N,I;varying vec2 T;varying float R,Hh;uniform float time;void main(){float y=iC.x*6.28318,s=iC.y*2.,c=cos(y),d=sin(y);vec3 p=position${/^(grass|turf|tuft)$/.test(k)?'+eP*iC.w':''},q=normal;if(FE==1){float r1=iP.x*7.3+iP.z*3.1,r2=iP.x*2.9-iP.z*8.3,a0=atan(p.z,p.x),l0=length(p.xz),a1=.30*sin(2.*a0+r1)+.20*sin(3.*a0+r2),l1=1.+.26*sin(a0+r2)+.14*sin(2.*a0-r1);p=vec3(cos(a0+a1)*l0*l1,p.y*(1.+.16*sin(a0+r1)),sin(a0+a1)*l0*l1);float c_=cos(a1),s_=sin(a1);q=vec3(q.x*c_-q.z*s_,q.y,q.x*s_+q.z*c_);}if(VI==1){float r1=iP.x*7.3+iP.z*3.1,r2=iP.x*2.9-iP.z*8.3;p.z+=.15*sin(p.y*2.4+r1)*-p.y;p.x+=.05*sin(p.y*3.1+r2)*-p.y;p.y*=1.+.28*sin(r2+position.z*2.);}p=vec3(p.x*c+p.z*d,p.y,p.z*c-p.x*d);q=vec3(q.x*c+q.z*d,q.y,q.z*c-q.x*d);
   vec3 n=normalize(iN),t=normalize(cross(n,vec3(0.,0.,1.))),b=cross(t,n);p=(t*p.x+n*p.y+b*p.z)*s;q=t*q.x+n*q.y+b*q.z;P=iP+p;float e=abs(position.y);vec2 w=vec2(sin(time*1.3+iP.x*.8+iP.z*.5+position.x*3.),cos(time*1.1+iP.z*.9+position.z*3.))+.5*vec2(sin(time*3.7+iP.x*4.+position.y*6.),cos(time*3.1+iP.z*5.));float near=exp(-distance(iP.xz,vec2(174.,-73.))*.16);P.xz+=w*e*e*(GR==1?.16:.045)*(1.+2.*near)*(VI==1?.35:1.);if(gOn>.5||bodyS.w>.5&&abs(iP.x-bodyS.x)<8.5&&abs(iP.z-bodyS.z)<8.5){   // 바람이 없으면 몸이 닿지 않는 먼 포기는 셈하지 않는다
   // 바람과 몸에 휜다: 뿌리에서 잰 길이만큼 각도를 주어 둥글게 눕히므로 뿌리는 붙어 있고 줄기 길이가 늘지 않는다. 땅에 가까울수록 덜 돌아가 땅을 뚫지 않는다
-  float hs=fract(iP.x*3.71+iP.z*5.13+iC.x*7.);vec3 g_=sway(iP+n*.2,(GR==1?15.:VI==1?6.5:11.)*(.86+.28*hs)),f_=vec3(g_.x,0.,g_.z)*(GR==1?1.15:VI==1?.45:1.05);float L=length(p),k=min(L/(HT*s),1.);
+  float hs=fract(iP.x*3.71+iP.z*5.13+iC.x*7.);vec3 g_=sway(iP+n*.2,(GR==1?13.:VI==1?6.:9.5)*(.72+.56*hs)),f_=vec3(g_.x,0.,g_.z)*((GR==1?.92:VI==1?.36:.80)*(.72+.56*fract(hs*7.3)));float L=length(p),k=min(L/(HT*s),1.);
   // 걷는 몸: 포기마다 조금씩 어긋나고(hs) 잎 끝일수록 늦게(k) 따라온다. 길로 뻗은 잎이 먼저 밀리게 뿌리가 아니라 잎의 가운데쯤에서 읽는다. 발보다 많이 높거나 낮은 비탈의 풀은 덜 움직인다
   float hy_=iP.y-(VI==1?L*.6:0.)-bodyS.y;vec4 b_=wake(iP+(VI==1?vec3(0.):p*.62),GR==1?0.:1.,hs*.055+k*(GR==1?.030:.085))*smoothstep(3.6,2.1,abs(hy_-.3))*(${k==='broad'?'.62':'VI==1?.75:FE==1?.66+.40*hs:1.'});${k==='broad'?'b_/=1.+.7*length(b_.xy);':''}f_+=vec3(b_.x,0.,b_.y);
   float B_=length(f_);
@@ -287,7 +289,7 @@ void main(){K=col;Q=textureMatrix*vec4(position,1.);P=(modelMatrix*vec4(position
   if(B_<=.003)P+=part(P,.95)*smoothstep(.05,.5,length(P-iP));   // 눈앞의 잎은 옆으로 비킨다
 #endif
   if(B_>.003){vec3 u=f_-n*dot(f_,n);u/=max(length(u),1e-4);vec3 ax=VI==1?-n:n;float F=1.32*(1.-exp(-B_))*k*(FE==1?.78+.44*fract(sin(floor(atan(position.z,position.x)*4.)*7.1+iC.x*50.)*43.7):.85+.3*fract(position.x*37.+position.z*53.));
-   F+=k*k*.13*min(length(g_),1.4)*sin(tF*(GR==1?29.:21.)+position.x*17.+position.z*13.+hs*40.);
+   F+=k*k*.055*min(length(g_),1.4)*(sin(tF*(11.+6.*hs)+position.x*17.+position.z*13.+hs*40.)+.6*sin(tF*(19.+9.*hs)-position.x*11.+position.z*19.+hs*70.));   // 끝의 떨림: 포기마다 빠르기가 다르다
    F+=k*k*.085*min(length(b_.zw)*.16,1.)*sin(tF*(GR==1?27.:19.)+position.x*19.+position.z*15.+hs*40.);
    float x_=dot(p,u),y_=dot(p,ax),a0=atan(y_,x_+(abs(x_)+abs(y_)<1e-5?1e-4:0.)),ac=max(a0,.02),da=F>0.?ac*(1.-exp(-F/ac)):F*.5,rr=length(vec2(x_,y_))*(abs(da)>.01?sin(da)/da:1.);
 #if GR==0

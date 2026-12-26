@@ -77,10 +77,10 @@ void main(){
 #endif
 #if CAP==0
  if(gOn>.5){   // 줄기는 나무 하나가 통째로 느리게(약 .3 Hz), 잎가지는 저마다 빠르게(약 1.2 Hz) 흔들린다
-  vec3 l_=sway(P,7.2+1.3*sin(iA.x+p.y*.4)),t_=sway(iA.xyz+vec3(0.,min(h,5.),0.),2.);float a_=length(l_);P.xz+=t_.xz*TRUNK(h);P+=l_*f*(.62/(1.+.45*a_));P.y+=f*min(a_,1.6)*.075*sin(tF*19.+p.x*4.+p.z*5.+p.y*2.);
+  vec3 l_=sway(P,7.2+1.3*sin(iA.x+p.y*.4)),t_=sway(iA.xyz+vec3(0.,min(h,5.),0.),2.);float a_=length(l_);P.xz+=t_.xz*TRUNK(h);P+=l_*f*(.40/(1.+.65*a_));P.y+=f*min(a_,1.6)*.045*sin(tF*(12.+5.*irr0.z)+p.x*4.+p.z*5.+p.y*2.);
 #if LODI<2
   // 가지 층: 줄기에서 먼 가지일수록 층째로 밀렸다 되튄다(약 .5 Hz, 층마다 조금씩 다르게). 잎만 떨지 않고 나무의 덩치가 출렁인다
-  float br_=smoothstep(.45,3.2,length(p.xz))*smoothstep(.6,2.2,h);if(br_>0.){vec3 m_=sway(P,3.2+.7*sin(h*1.9+iA.x));float c_=length(m_);P+=m_*br_*(.62/(1.+.16*c_));P.y-=br_*c_*c_*.055;}
+  float br_=smoothstep(.45,3.2,length(p.xz))*smoothstep(.6,2.2,h);if(br_>0.){vec3 m_=sway(P,3.2+.7*sin(h*1.9+iA.x));float c_=length(m_);P+=m_*br_*(.20/(1.+.40*c_));P.y-=br_*.10*(1.-exp(-c_*c_*.35));}
   if(f>.01){float n_=.75+.75*sin(P.x*1.7+P.y*2.3)*sin(P.z*2.1-P.y*1.4+iA.x);Fl=smoothstep(.45+n_,1.6+n_*1.2,length(gust(P)));}   // 파면이 지나는 잎은 한 번 뒤집혀 허연 뒷면을 보인다
 #endif
  }

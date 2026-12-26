@@ -11,14 +11,16 @@ export const FIELD=`uniform float tF,gOn,gF,rOn;uniform vec4 gA[${NG}],gB[${NG}]
 // 바람. gA=(일어난 자리, 시각) gB=(방향, 세기 0~1.2). 방향이 0이면 사방으로 퍼진다. gC=(숨을 모으는 점, 모은 힘). gOn 은 바람이 있을 때만 1
 // gF 는 공기 자체의 바람(w_=0)이 남은 동안만 1: 파면이 끝까지 가고 6초가 지나면(8~10초) 0 이라, 줄기만 아직 흔들리는 동안 픽셀 쪽 반복문은 돌지 않는다. rOn 은 7초 안에 떨어진 물결이 있을 때만 1
 // w_ 가 0이면 공기 자체의 세기, 0보다 크면 그 고유 진동(라디안/초)을 가진 줄기가 바람을 맞고 휘었다 되튀는 정도
-vec3 wind_(vec3 P,float w_){vec3 w=vec3(0.);if(gOn<.5||w_<=0.&&gF<.5)return w;for(int i=0;i<${NG};i++){float s=gB[i].w;if(s<.01)continue;vec3 r=P-gA[i].xyz;float d=length(r),R=7.+22.*s;if(d>R*.97)continue;
- float q=tF-gA[i].w+log(1.-d/R)*(.58+.77*min(s,1.))-smoothstep(1.,6.,d)*.05*(1.+sin(P.x*2.1+P.z*1.3)*sin(P.z*1.7-P.x*.6));if(q<=0.||q>(w_>4.?4.5:w_>0.?15.:6.))continue;
- bool all_=dot(gB[i].xyz,gB[i].xyz)<.1;float c=all_?1.:mix(1.,smoothstep(.30,.90,dot(r,gB[i].xyz)/max(d,.3)),smoothstep(.5,2.5,d)),k;
- if(w_>0.){float z=.11*w_,m=w_*.9939,A=w_*w_/(4.84-4.4*z+w_*w_);k=1.15*A*(exp(-2.2*q)-exp(-z*q)*(cos(m*q)-(2.2-z)/m*sin(m*q)));}
- else k=(1.-exp(-q*16.))*(.7*exp(-q*2.3)+.3*exp(-q*.85))*(.86+.14*cos(q*7.));
- vec3 h=gB[i].xyz+r/max(d,.3)*.5+1e-4;h+=vec3(-h.z,0.,h.x)*(.42*sin(d*1.3-q*6.+sin(P.x*.9+P.z*.7)*1.6)*smoothstep(.6,2.5,d));   // 바람은 곧지 않고 좌우로 굽이친다
+// 살아 있는 바람으로 보이게 하는 세 가지: 파면의 앞이 들쭉날쭉해 옆자리끼리도 0~0.35초 어긋나고(rg), 세기가 한 번에 치지 않고 차올랐다 빠지며(줄기의 답은 두 지수의 차에 대한 정확한 풀이), 바람결의 골과 마루가 초속 3.5 m 로 바람을 타고 내려간다(ed)
+vec3 wind_(vec3 P,float w_){vec3 w=vec3(0.);if(gOn<.5||w_<=0.&&gF<.5)return w;for(int i=0;i<${NG};i++){float s=gB[i].w;if(s<.01)continue;vec3 r=P-gA[i].xyz;float d=length(r),R=7.+22.*s;if(d>R*.97)continue;float rg=sin(P.x*.83+P.z*.47+float(i)*2.1)+sin(P.z*1.13-P.x*.39)+.5*sin(P.x*2.1+P.z*1.7);
+ float q=tF-gA[i].w+log(1.-d/R)*(.58+.77*min(s,1.))-smoothstep(.8,5.,d)*.07*(2.5+rg);if(q<=0.||q>(w_>4.?4.5:w_>0.?15.:6.))continue;
+ bool all_=dot(gB[i].xyz,gB[i].xyz)<.1;float c=all_?1.:mix(1.,smoothstep(.30,.90,dot(r,gB[i].xyz)/max(d,.3)+.05*rg),smoothstep(.5,2.5,d)),k;
+ if(w_>0.){float z=.17*w_,m=w_*.9854,W=w_*w_,E=exp(-z*q),C=E*cos(m*q),D=E*sin(m*q)/m;k=1.6*(W/(4.-4.*z+W)*(exp(-2.*q)-C+(2.-z)*D)-W/(64.-16.*z+W)*(exp(-8.*q)-C+(8.-z)*D));}
+ else k=(1.-exp(-q*9.))*(.7*exp(-q*2.)+.3*exp(-q*.85));
+  vec2 f_=all_?r.xz/max(d,.3):gB[i].xz;k*=.74+.30*sin(dot(P.xz,f_)*1.55-tF*5.4+1.8*sin((P.z*f_.x-P.x*f_.y)*.9+tF*.6))+.12*sin(P.x*2.7-P.z*2.2-tF*3.1);
+ vec3 h=gB[i].xyz+r/max(d,.3)*.5+1e-4;h+=vec3(-h.z,0.,h.x)*(.38*sin(d*.8-q*3.4+rg*1.3)*smoothstep(.6,2.5,d));   // 바람은 곧지 않고 좌우로 굽이친다
  w+=normalize(h)*(${GAMP.toFixed(2)}*pow(s,.6)*c*sqrt(1.-d/R)*k);}
- if(abs(gC.w)>.002){vec3 r=gC.xyz-P;float d=length(r),R=3.5+6.5*abs(gC.w);w+=r/max(d,.8)*gC.w*1.15*smoothstep(R,R*.15,d)*(w_>4.?.92+.08*sin(tF*33.+P.x*7.+P.z*5.):w_>0.?.2:.6);}
+ if(abs(gC.w)>.002){vec3 r=gC.xyz-P;float d=length(r),R=3.5+6.5*abs(gC.w);w+=r/max(d,.8)*gC.w*1.15*smoothstep(R,R*.15,d)*(w_>0.?(w_>4.?.30:.10)*(1.+.45*sin(P.x*1.9+P.z*1.3-tF*2.6)+.35*sin(P.z*2.7-P.x*.8+tF*1.9)):.6);}   // 모으는 숨은 풀끝만 살짝 기울인다. 풀밭이 한 점으로 빨려 들면 안 된다
  return w;}
 vec3 gust(vec3 P){return wind_(P,0.);}
 vec3 sway(vec3 P,float w){return wind_(P,w);}
@@ -41,10 +43,10 @@ vec3 life(vec3 P){return lifeG(P,0.,0.);}
 // 셰이더의 gust 와 같은 식
 const sm=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
 const gs_=new Float64Array(NG),gp_=new Float64Array(NG);
-export function windAt(p,out){out.set(0,0,0);if(!FU.gF.value)return out;const t=FU.tF.value;for(let i=0;i<NG;i++){const A=FU.gA.value[i],B=FU.gB.value[i],s=B.w;if(s<.01||t-A.w>10.1)continue;const x=p.x-A.x,y=p.y-A.y,z=p.z-A.z,d=Math.sqrt(x*x+y*y+z*z),R=7+22*s;if(d>R*.97)continue;
- const q=t-A.w+Math.log(1-d/R)*gk(s)-sm(1,6,d)*.05*(1+Math.sin(p.x*2.1+p.z*1.3)*Math.sin(p.z*1.7-p.x*.6));if(q<=0||q>6)continue;
- const all=B.x*B.x+B.y*B.y+B.z*B.z<.1,m=Math.max(d,.3),c=all?1:1+(sm(.30,.90,(x*B.x+y*B.y+z*B.z)/m)-1)*sm(.5,2.5,d);if(c<.001)continue;if(gs_[i]!==s){gs_[i]=s;gp_[i]=s**.6}
- const e=.42*Math.sin(d*1.3-q*6+Math.sin(p.x*.9+p.z*.7)*1.6)*sm(.6,2.5,d),X0=B.x+x/m*.5,Z0=B.z+z/m*.5,X=X0-Z0*e,Y=B.y+y/m*.5,Z=Z0+X0*e,l=Math.sqrt(X*X+Y*Y+Z*Z)||1,k=GAMP*gp_[i]*c*Math.sqrt(1-d/R)*(1-Math.exp(-q*16))*(.7*Math.exp(-q*2.3)+.3*Math.exp(-q*.85))*(.86+.14*Math.cos(q*7))/l;out.x+=X*k;out.y+=Y*k;out.z+=Z*k}
+export function windAt(p,out){out.set(0,0,0);if(!FU.gF.value)return out;const t=FU.tF.value;for(let i=0;i<NG;i++){const A=FU.gA.value[i],B=FU.gB.value[i],s=B.w;if(s<.01||t-A.w>10.1)continue;const x=p.x-A.x,y=p.y-A.y,z=p.z-A.z,d=Math.sqrt(x*x+y*y+z*z),R=7+22*s;if(d>R*.97)continue;const rg=Math.sin(p.x*.83+p.z*.47+i*2.1)+Math.sin(p.z*1.13-p.x*.39)+.5*Math.sin(p.x*2.1+p.z*1.7);
+ const q=t-A.w+Math.log(1-d/R)*gk(s)-sm(.8,5,d)*.07*(2.5+rg);if(q<=0||q>6)continue;
+ const all=B.x*B.x+B.y*B.y+B.z*B.z<.1,m=Math.max(d,.3),c=all?1:1+(sm(.30,.90,(x*B.x+y*B.y+z*B.z)/m+.05*rg)-1)*sm(.5,2.5,d);if(c<.001)continue;if(gs_[i]!==s){gs_[i]=s;gp_[i]=s**.6}
+ const fx=all?x/m:B.x,fz=all?z/m:B.z,e=.38*Math.sin(d*.8-q*3.4+rg*1.3)*sm(.6,2.5,d),X0=B.x+x/m*.5,Z0=B.z+z/m*.5,X=X0-Z0*e,Y=B.y+y/m*.5,Z=Z0+X0*e,l=Math.sqrt(X*X+Y*Y+Z*Z)||1,k=GAMP*gp_[i]*c*Math.sqrt(1-d/R)*(1-Math.exp(-q*9))*(.7*Math.exp(-q*2)+.3*Math.exp(-q*.85))*(.74+.30*Math.sin((p.x*fx+p.z*fz)*1.55-t*5.4+1.8*Math.sin((p.z*fx-p.x*fz)*.9+t*.6))+.12*Math.sin(p.x*2.7-p.z*2.2-t*3.1))/l;out.x+=X*k;out.y+=Y*k;out.z+=Z*k}
  const C=FU.gC.value;if(Math.abs(C.w)>.002){const x=C.x-p.x,y=C.y-p.y,z=C.z-p.z,d=Math.sqrt(x*x+y*y+z*z),R=3.5+6.5*Math.abs(C.w),k=C.w*1.15*(1-sm(R*.15,R,d))*.6/Math.max(d,.8);out.x+=x*k;out.y+=y*k;out.z+=z*k}return out}
 // 매 프레임 core.js 가 부른다: 다 지난 바람 치우기, 숨 모으기
 let sv=0;

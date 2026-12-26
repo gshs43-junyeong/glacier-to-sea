@@ -1,3 +1,3 @@
 // 상호작용 모듈 목록. 하나가 실패해도 나머지는 돈다. 시험할 때 ?only=wind,sound 로 고른다
-export const LIST=['wind','brush','spirit','gorge','ice','cistern','hall','ruins','shore','life','call','foot','cave','thread','bloom','puzzle','sound'];
+export const LIST=['wind','brush','spirit','gorge','ice','cistern','hall','ruins','shore','life','call','foot','cave','river','bloom','puzzle','sound'];
 export async function mods(act,only){const L=only?LIST.filter(n=>only.includes(n)):LIST,o=[];for(const r of await Promise.allSettled(L.map(n=>import(`./${n}.js`).then(m=>({n,m})))))if(r.status==='fulfilled')try{const x=await r.value.m.default(act);if(x)o.push({name:r.value.n,...x})}catch(e){console.error('상호작용 '+r.value.n+': '+e.message)}else console.error('상호작용 불러오기: '+r.reason?.message);return o}

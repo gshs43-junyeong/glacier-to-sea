@@ -9,8 +9,6 @@ export function five({act,send,on,H,BAR,found,call}){
  const note=(p,n,g=.6)=>act.sfx('worm_note',{pos:p.clone(),gain:g,pitch:PITCH(n)}),flash=(p,r=1.2,amp=1,hue=0,s=1.2)=>act.glow({pos:p,r,amp,hue,vein:2,secs:.15}).stop(s);
  const tapStone=p=>{act.kick(.008);act.buzz(12);act.sfx('stone_step',{pos:p.clone(),gain:.4})};
  const win=(id,p)=>{act.keep(id);act.sfx('bell',{pos:p.clone(),gain:.5,pitch:1.5});act.shake(.25);act.buzz([30,40,60]);act.emit('solve',{id})};
- // 빛이 꺾은선을 따라 달린다
- const along=(L,v,o,fn)=>{let i=0;const go=()=>{if(i>=L.length-1)return fn?.();const A=L[i],B=L[++i];send(A,B,Math.max(.12,A.distanceTo(B)/v),{...o,lin:1},go)};go()};
 
  // ==================== 협곡: 폭포 뒤의 표식(3)을 숨으로 찾아 읽고, 돌종을 그만큼 친다
  const GORGE=(()=>{const N=3,E=V(),bell=()=>act.targets.find(g=>g.id==='bell');let F=null,M=null,done=false,seen=0,sn=0,peek=0,n=0,last=-9,lock=0,z0=null;const u={k:{value:0}};
@@ -19,7 +17,7 @@ export function five({act,send,on,H,BAR,found,call}){
   const judge=()=>{const k=n;n=0;last=-9;if(k===N)solve();else{act.sfx('stone_thud',{pos:bell().pos().clone(),gain:.4,pitch:.8});sn=seen?.8:0}};
   function solve(){done=true;const p=bell().pos().clone();win('pz_gorge',p);if(!act.woke('bell'))act.wake('bell');for(const f of F){f.ring=act.t+1.6;f.live=Math.max(f.live,act.t+5);f.mist.v+=2.4}act.shake(.4);
    // 종소리가 폭포에 닿고, 물의 빛이 수도교를 타고 저수조 쪽으로 간다
-   act.after(.7,()=>send(p,V(168.6,41.2,-66),1.3,{r:3,amp:1.8,arc:1,k:1.6},()=>{act.sfx('water_rush',{pos:V(181,41,-59.5),gain:.9,pitch:.8});along([[168.6,41.2,-66],[181,41.1,-59.5],[198,41,-61],[214,40.8,-71],[230,40.6,-85]].map(q=>V(...q)),13,{r:3.4,amp:2,k:2.2})}))}
+   act.after(.7,()=>send(p,V(168.6,41.2,-66),1.3,{r:3,amp:1.8,arc:1,k:1.6},()=>{act.sfx('water_rush',{pos:V(181,41,-59.5),gain:.9,pitch:.8})}))}
   act.target({id:'pz_bell',zone:'gorge',r:9.5,big:true,label:'Ring',mat:'stone',can:()=>on()&&!done&&!!F,pos:()=>bell()?.pos()||null,touch:ring});
   act.on('release',e=>{if(e.k>.1&&act.focus?.id==='pz_bell')ring()});
   act.on('gust',({o,dir,s})=>{if(!F||!on()||done||act.cur!=='gorge')return;const m=mid(a);const d=m.distanceTo(o);if(!dir||d>26||m.sub(o).normalize().dot(dir)<.88)return;if(s<.35){if(!seen&&s>.1)peek=Math.min(.5,s*1.5);return}
@@ -84,13 +82,13 @@ S.set(0,ok?.8:.12,ok?1:0);S.set(1,ok?.8:.12,ok?1:0);S.set(2,.55+.1*Math.sin(t*1.
 
  // ==================== 등대: 곳마다 흐른 몫을 물이 흐른 차례로 맞춘다. 앞의 여섯 곳이 이어져야 불이 붙는다
  const LIGHT=(()=>{let S=null,done=false,ok=false,d=[1,1,1,1,1],told=0;const ST=[436.4,-69.2],left=()=>LIGHT.prev.filter(p=>!p.done()),right=()=>d.filter((n,i)=>n===SONG[i]).length;
-  const check=()=>{if(ok||right()<5)return;const l=left();if(l.length){if(act.t-told>6){told=act.t;S.at.forEach((p,i)=>{S.v[i].x=1.2});act.sfx('stone_thud',{pos:S.at[2].clone(),gain:.5,pitch:.7});act.after(.7,()=>call('light'))}return}ok=true;H.good();act.shake(.3);act.sfx('stone_slide',{pos:S.at[2].clone(),gain:.7});for(let i=0;i<5;i++)act.after(i*.22,()=>{note(S.at[i],SONG[i],.8);flash(S.at[i],1.6,1.6,1,1.8);if(i===4)act.after(.4,()=>S.at.forEach(p=>send(p,V(439.5,12.5,-64.1),.9,{hue:1,r:1.4,amp:1.6,arc:.6})))})};
+  const check=()=>{if(ok||right()<5)return;const l=left();if(l.length){if(act.t-told>6){told=act.t;S.at.forEach((p,i)=>{S.v[i].x=1.2});act.sfx('stone_thud',{pos:S.at[2].clone(),gain:.5,pitch:.7});act.after(.7,()=>call('light'))}return}ok=true;H.good();act.shake(.3);act.sfx('stone_slide',{pos:S.at[2].clone(),gain:.7});for(let i=0;i<5;i++)act.after(i*.22,()=>{note(S.at[i],SONG[i],.8);flash(S.at[i],1.6,1.6,1,1.8);if(i===4)act.after(.2,()=>{act.keep('pz_five');act.emit('river','pz_five')});if(i===4)act.after(.4,()=>S.at.forEach(p=>send(p,V(439.5,12.5,-64.1),.9,{hue:1,r:1.4,amp:1.6,arc:.6})))})};
   act.target({id:'pz_final',zone:'ruins',r:7,top:1,label:'Touch',mat:'stone',can:()=>!!S&&on()&&!ok&&act.eye.x>424,pos(){const k=S.pick(1.6);return k<0?null:S.at[k]},touch(){const k=S.pick(1.6);if(k<0)return;d[k]=d[k]%7+1;S.v[k].z=d[k];tapStone(S.at[k]);act.sfx('stone_grind',{pos:S.at[k].clone(),gain:.25,pitch:1.4});note(S.at[k],d[k],.6);H.moved=true;S.v[k].x=1;check()}});
   act.on('wake',e=>{if(e.id==='light'&&on()&&!done&&!e.quick){done=true;act.keep('pz_light');act.emit('solve',{id:'pz_light'})}});
   return{zone:'ruins',id:'pz_light',prev:[],jump:['ruins',[435.7,9.6,-70.4],-2.56,.0],pts:()=>S.at,
    get at(){return[...d,ok]},near:()=>act.cur==='ruins'&&act.eye.x>426,done:()=>done,
    hint(s){if(!S)return;if(ok){flash(V(439.6,12.4,-64.3),2.4,2,1,2);return}d.forEach((n,i)=>{if(n===SONG[i])act.after(i*.3,()=>{if(S&&!ok){S.v[i].x=1.4;note(S.at[i],n,.5)}})})},
-   open(z){done=act.woke('pz_light')||act.woke('light');ok=done;d=done?[...SONG]:[1,1,1,1,1];const h=Math.atan2(441-ST[0],-62-ST[1]);S=markStones(act,'ruins',z,[0,1,2,3,4].map(i=>{const q=h+(50-25*i)/57.2958;return{p:[ST[0]+Math.sin(q)*3.35,null,ST[1]+Math.cos(q)*3.35],y:9.6,to:ST,n:d[i],s:.84}}),{amb:1})},close(){S?.close();S=null},
+   open(z){done=act.woke('pz_light')||act.woke('light');ok=done||act.woke('pz_five');d=ok?[...SONG]:[1,1,1,1,1];const h=Math.atan2(441-ST[0],-62-ST[1]);S=markStones(act,'ruins',z,[0,1,2,3,4].map(i=>{const q=h+(50-25*i)/57.2958;return{p:[ST[0]+Math.sin(q)*3.35,null,ST[1]+Math.cos(q)*3.35],y:9.6,to:ST,n:d[i],s:.84}}),{amb:1})},close(){S?.close();S=null},
    tick(dt,t){if(!S)return;S.M.visible=on()&&act.eye.x>380;for(let i=0;i<5;i++){S.set(i,ok?.9+.15*Math.sin(t*2-i*.7):.11,ok?1:0)}S.tick(dt);if(!ok&&act.eye.x>424&&right()===5&&!left().length)check()}}})();
  BAR.light=()=>LIGHT.at[5];
  return{GORGE,CIST,FOREST,RUINS,LIGHT}}

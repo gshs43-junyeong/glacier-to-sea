@@ -185,28 +185,39 @@ void main(){float s=fract(sin(iP.x*12.7+iP.z*7.3)*437.5),s2=fract(s*17.3),d=dist
  // 손: 화면 오른쪽 아래. 집을 때는 눈앞으로 들고, 던질 때는 옆으로 뺐다가 낮게 휘두른다
  const fwd=V(0,0,0),rgt=V(0,0,0),hand=(o,f,r,l)=>{fwd.set(act.dir.x,0,act.dir.z).normalize();rgt.set(-fwd.z,0,fwd.x);return o.copy(act.eye).addScaledVector(fwd,f).addScaledVector(rgt,r).setY(act.eye.y-l+Math.min(act.dir.y,0)*f*.45)};
  const cn=[[0,false],[0,false],[0,false]];PILE.forEach((_,k)=>act.target({id:'skip'+(k+1),zone:'gorge',r:2.9,label:'Skip a stone',pos:()=>{const s=top(k);return s?s.p:null},can:()=>{if(dead||!top(k)||act.eye.distanceToSquared(ST[k*4].home)>9.6)return false;if(act.t>cn[k][0]){cn[k][0]=act.t+.2;cn[k][1]=open_(act.eye.x,-act.eye.z,Math.atan2(act.dir.x,-act.dir.z))}return cn[k][1]},touch(){const s=top(k);if(s)throw_(s)}}));
- const PK=.26,SW=.20;
- function throw_(s){s.s=1;s.t0=act.t;s.o=hand(V(0,0,0),.80,.26,.62);s.o.y=Math.max(s.o.y,wy(s.o.x)+.6);s.a0=Math.atan2(act.dir.x,-act.dir.z);s.i=0;s.bs=-1e9;s.b=TRY[0];s.good=-1;s.lim=Math.atan(Math.tan(act.cam.fov*.00873)*act.cam.aspect)*.72;{const up=Math.asin(cl(act.dir.y,-1,1))+act.cam.fov*.00873*.86;s.far=up>-.03?30:Math.max((act.eye.y-wy(s.o.x))/Math.tan(-up)-.8,2.6)}act.sfx('stone_step',{pos:s.p.clone(),gain:.35,pitch:1.8});act.buzz(8)}
+ const PK=.22,SW=.18;
+ // 손은 그리지 않으므로 손에 든 돌도 보이지 않는다. 집은 돌은 곧장 화면 오른쪽 아래 밖으로 당겨졌다가, 놓는 순간 거기서 날아 나온다
+ const away=o=>{const c=act.cam,h=.62*Math.tan(c.fov*.00873);return o.set(h*c.aspect*.62,-(h+.26),-.62).applyQuaternion(c.quaternion).add(act.eye)};
+ // 돌 밑에 있는 것의 높이(땅, 물바닥, y 보다 낮은 바위). 자료가 없으면 null
+ const under=(x,z,y)=>{const l=act.Z.gorge.low;if(!l)return null;const a=l(x,z),b=l.solid(x,z);return b!=null&&b<y+.12?Math.max(a??-99,b):a},wall=(x,z,y)=>{const b=act.Z.gorge.low?.solid(x,z),a=act.Z.gorge.low?.(x,z);return b!=null&&b>=y+.12||a!=null&&a>y+.12};
+ // 가만히 누운 돌: 바닥에 얹히고 납작하게 눕는다. 바닥을 모르면 치운다
+ const rest=(s,f)=>{if(f==null)s.gone=1;else s.p.y=f+s.h*.8;s.v.set(0,0,0);s.sp=0;s.s=9};
+ function throw_(s){s.s=1;s.gone=0;s.an=0;s.t0=act.t;s.o=hand(V(0,0,0),.80,.26,.62);s.o.y=Math.max(s.o.y,wy(s.o.x)+.6);s.a0=Math.atan2(act.dir.x,-act.dir.z);s.i=0;s.bs=-1e9;s.b=TRY[0];s.good=-1;s.lim=Math.atan(Math.tan(act.cam.fov*.00873)*act.cam.aspect)*.72;{const up=Math.asin(cl(act.dir.y,-1,1))+act.cam.fov*.00873*.86;s.far=up>-.03?30:Math.max((act.eye.y-wy(s.o.x))/Math.tan(-up)-.8,2.6)}act.sfx('stone_step',{pos:s.p.clone(),gain:.35,pitch:1.8});act.buzz(8)}
  const qa=new T.Quaternion(),NN=V(0,0,0),sky_=[.60,.66,.70];
  function stonesTick(dt,t){let mv=false;for(const s of ST){if(!s.s||s.s===9)continue;mv=true;const e=t-s.t0;
    if(s.s<3){const m=Math.min(TRY.length,Math.ceil((e+dt+(s.s===2?PK:0))/(PK+SW-.03)*TRY.length));for(;s.i<m&&(s.good<0||s.i<s.good);s.i++){const c=TRY[s.i],q=tryOne(s.o,s.a0,c,s.lim,s.far);if(q>s.bs){s.bs=q;s.b=c;if(q>9.6&&s.good<0)s.good=s.i+32}}}
-   if(s.s===1){hand(t2,.62,.30,.33);const k=cl(e/PK),f=k*k*(3-2*k);s.p.lerpVectors(s.home,t2,f);s.p.y+=.10*Math.sin(k*Math.PI);s.sp=3*f;if(k>=1){s.s=2;s.t0=t}}
-   else if(s.s===2){const k=cl(e/SW),b=Math.sin(Math.min(k/.55,1)*1.571),g=k>.55?((k-.55)/.45)**2:0;hand(s.p,.62-.26*b*(1-g)+.18*g,.30+.24*b*(1-g)-.04*g,.33+.10*b+.19*g);s.ax=s.a0+s.b[0];
+   if(s.s===1){away(t2);const k=cl(e/PK),f=k*k*(1.6-.6*k);s.p.lerpVectors(s.home,t2,f);s.p.y+=.07*Math.sin(Math.min(k*1.6,1)*Math.PI);s.sp=3*f;if(k>=1){s.s=2;s.t0=t}}
+   else if(s.s===2){const k=cl(e/SW);away(s.p);s.ax=s.a0+s.b[0];
      if(k>=1){const c=s.b;s.f=body(s.o,s.ax,c[1],c[2],c[3]);s.of=s.p.clone().sub(s.o);s.sp=40;s.s=3;s.t0=t;s.ac=0;s.n=0;act.sfx('breath_out',{pos:s.p.clone(),gain:.28,pitch:1.6});act.sfx('gust',{pos:s.p.clone(),gain:.22,pitch:2});act.kick(.014,-.014);act.fov(1.6);act.buzz(12)}}
    else if(s.s===3){const b=s.f;s.ac+=dt;let r=0;const x0=s.p.x,y0=s.p.y,z0=s.p.z;while(!r&&s.ac>=fh(b)){s.ac-=fh(b);const n=b.n;r=flyStep(b);if(b.n>n){s.n=b.n;s.p.set(b.x,wy(b.x)+.01,-b.z);skip(s,b)}}
-     const k=Math.exp(-e*7);s.p.set(b.x,wy(b.x)+b.y,-b.z).addScaledVector(s.of,k);s.v.set(s.p.x-x0,s.p.y-y0,s.p.z-z0).divideScalar(Math.max(dt,.004));
+     const k=Math.exp(-e*9);s.p.set(b.x,wy(b.x)+b.y,-b.z).addScaledVector(s.of,k);s.v.set(s.p.x-x0,s.p.y-y0,s.p.z-z0).divideScalar(Math.max(dt,.004));
      // 젖은 돌이 지나간 자리: 하늘빛을 받은 짧은 잔상과, 돌면서 털어 내는 물방울
      const far=s.p.distanceTo(act.eye);if(e>.03){act.fx.emit({pos:t3.copy(s.p).addScaledVector(s.v,-.030),vel:{x:s.v.x,y:s.v.y,z:s.v.z},n:1,spread:0,jitter:0,size:s.r*.13+far*.0008,kind:3,life:.09,color:sky_.map(v=>v*.085),alpha:.08,grav:0,drag:.02});
       puff({pos:s.p,vel:{x:s.v.x*.45,y:s.v.y*.3+.3,z:s.v.z*.45},n:s.n?3:1,spread:.9,jitter:.05,size:.0035+far*.0006,kind:3,life:.38,color:sky_,alpha:.55,grav:1,drag:.4})}
      if(r===1){s.s=4;s.t0=t;s.v.set(b.dx*b.v,-.3,-b.dz*b.v);act.drop(s.p.x,s.p.z,.7);act.sfx('drop',{pos:s.p.clone(),gain:.7,pitch:.7});crown(s.p,s.ax,.30,.12)}
      else if(r===2){s.v.set(-b.dx*b.v*.25,.8,b.dz*b.v*.25);act.sfx('stone_step',{pos:s.p.clone(),gain:.6,pitch:1.4});puff({pos:s.p,n:5,spread:.4,size:.05,kind:1,alpha:.4,color:[.36,.34,.30]});s.s=5;s.t0=t}}
-   else if(s.s===4){s.v.x*=Math.exp(-dt*3);s.v.z*=Math.exp(-dt*3);s.v.y+=(-.42-s.v.y)*(1-Math.exp(-dt*6));s.p.addScaledVector(s.v,dt);s.p.x+=Math.sin(e*7)*.10*dt;if(e>1.5){s.s=9}}
-   else if(s.s===5){s.v.y-=9.8*dt;s.p.addScaledVector(s.v,dt);if(e>.35)s.s=9}
-   s.sp*=Math.exp(-dt*(s.s>3?5:.25));s.an=(s.an||0)+s.sp*dt;const tl=s.s<3?.12+.5*sm(0,PK,s.s===1?e:PK)*(s.s===1?1:1-e/SW):s.s===3?.22+.07*Math.sin(e*17)*Math.min(s.n,3):.5*Math.sin(e*5);qa.setFromAxisAngle(NN.set(Math.cos(s.ax??s.a0),0,Math.sin(s.ax??s.a0)),tl);s.q.setFromAxisAngle(BY,s.an).premultiply(qa)}
+   else if(s.s===4){   // 가라앉는다: 바닥에 닿을 때까지
+     s.v.x*=Math.exp(-dt*3);s.v.z*=Math.exp(-dt*3);s.v.y+=(-.55-s.v.y)*(1-Math.exp(-dt*6));const x=s.p.x+s.v.x*dt+Math.sin(e*7)*.10*dt,z=s.p.z+s.v.z*dt;if(wall(x,z,s.p.y))s.v.x=s.v.z=0;else{s.p.x=x;s.p.z=z}s.p.y+=s.v.y*dt;const f=under(s.p.x,s.p.z,s.p.y);if(f==null?e>1.2:s.p.y<=f+s.h*.8||e>6)rest(s,f)}
+   else if(s.s===5){   // 땅이나 바위: 튀고 구르다가 눕는다. 구르다 물에 빠지면 가라앉는다
+     for(let n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;n--&&s.s===5;){s.v.y-=9.8*h;const x=s.p.x+s.v.x*h,z=s.p.z+s.v.z*h;if(wall(x,z,s.p.y)&&!wall(s.p.x,s.p.z,s.p.y)){s.v.x*=-.3;s.v.z*=-.3}else{s.p.x=x;s.p.z=z}s.p.y+=s.v.y*h;const f=under(s.p.x,s.p.z,s.p.y),W=act.Z.gorge.low?.water(s.p.x,s.p.z)??-99;
+      if(f!=null&&s.p.y<=f+s.h*.8){s.p.y=f+s.h*.8;const u=-s.v.y;if(u>.7){act.sfx('stone_step',{pos:s.p.clone(),gain:Math.min(.45,.12*u),pitch:1.5});s.sp+=u*3}s.v.y=u>.7?u*.32:0;s.v.x*=u>.7?.62:1-6*h;s.v.z*=u>.7?.62:1-6*h;if(!s.v.y&&Math.hypot(s.v.x,s.v.z)<.12)rest(s,f)}
+      else if(W>-90&&s.p.y<W&&(f==null||f<W-.05)){act.drop(s.p.x,s.p.z,.6);act.sfx('drop',{pos:s.p.clone(),gain:.5,pitch:.8});s.s=4;s.t0=t}
+      else if(e>5)rest(s,f)}}
+   s.sp*=Math.exp(-dt*(s.s>3?5:.25));s.an=(s.an||0)+s.sp*dt;const tl=s.s<3?.3:s.s===3?.22+.07*Math.sin(e*17)*Math.min(s.n,3):s.s===9?.04:.5*Math.sin(e*5)*Math.exp(-e*.9);qa.setFromAxisAngle(NN.set(Math.cos(s.ax??s.a0),0,Math.sin(s.ax??s.a0)),tl);s.q.setFromAxisAngle(BY,s.an).premultiply(qa)}
   // 멀리 떠나면 누가 다시 쌓아 둔 듯 돌아온다
-  if(t>rst){rst=t+3;for(let k=0;k<3;k++)if(act.eye.distanceToSquared(ST[k*4].home)>1100)for(let i=0;i<4;i++){const s=ST[k*4+i];if(s.s===9){s.s=0;s.ax=undefined;s.p.copy(s.home);s.q.copy(s.hq);mv=true}}}
+  if(t>rst){rst=t+3;for(let k=0;k<3;k++)if(act.eye.distanceToSquared(ST[k*4].home)>1100)for(let i=0;i<4;i++){const s=ST[k*4+i];if(s.s===9){s.s=0;s.gone=0;s.ax=undefined;s.p.copy(s.home);s.q.copy(s.hq);mv=true}}}
   // 2 를 단위로 얹은 수가 젖은 정도다
-  if(mv&&stones){const a=stones.geometry.attributes.iA,b=stones.geometry.attributes.iQ;ST.forEach((s,i)=>{a.setXYZW(i,s.p.x,s.p.y,s.p.z,s.r*(s.s?1-.12*cl((t-s.t0)/PK+(s.s>1?1:0)):1)+2*(s.s>2?Math.min(1+s.n*3,8):0));b.setXYZW(i,s.q.x,s.q.y,s.q.z,s.q.w)});a.needsUpdate=b.needsUpdate=true}
+  if(mv&&stones){const a=stones.geometry.attributes.iA,b=stones.geometry.attributes.iQ;ST.forEach((s,i)=>{a.setXYZW(i,s.p.x,s.p.y,s.p.z,s.gone?0:s.r*(s.s?1-.12*cl((t-s.t0)/PK+(s.s>1?1:0)):1)+2*(s.s>2?Math.min(1+s.n*3,8):0));b.setXYZW(i,s.q.x,s.q.y,s.q.z,s.q.w)});a.needsUpdate=b.needsUpdate=true}
   if(crowns)crowns.visible=t<crT}
  let rst=0,crI=0,crT=0;
  // 왕관 물보라 하나: 낮고 납작하며 나아가는 쪽으로 기운다. k 는 크기, f 는 앞으로 쏠린 정도
