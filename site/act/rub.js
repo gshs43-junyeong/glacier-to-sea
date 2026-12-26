@@ -5,8 +5,8 @@
 // 읽은 것은 act.keep('rb_이름') 으로 남는다. 글은 words.js, 표식은 MARKS
 import {WORDS,ORDER} from './words.js';
 const PLACE={ice:'Mouth of the ice cave',gorge:'Before the waterfall',cistern:'Cistern causeway',hall:'Fountain room',forest:'By the old tree',ruins:'Ruined courtyard',light:'Below the lighthouse'};
-export const MARKS={m_gorge:[3,'Behind the waterfall'],m_cistern:[4,'In the cistern'],m_tank:[2,'Beside the tank'],m_wheel:[5,'In the wheel channel']};
-const SEQ=['ice','gorge','m_gorge','cistern','m_cistern','hall','forest','ruins','m_tank','m_wheel','light'];
+export const MARKS={m_ice:[7,'From the glacier'],m_gorge:[3,'Behind the waterfall'],m_cistern:[4,'In the cistern'],m_tank:[2,'Beside the tank'],m_wheel:[5,'In the wheel channel']};
+const SEQ=['ice','m_ice','gorge','m_gorge','cistern','m_cistern','hall','forest','ruins','m_tank','m_wheel','light'];
 const DOT={pz_ice:[62,0],pz_gorge:[172,0],pz_cistern:[232,0],pz_hall:[286,0],pz_forest:[252,1],pz_ruins:[347,0],pz_light:[432,0]};
 const NS='http://www.w3.org/2000/svg',wave=y=>`M12 ${y}q6-9 12 0t12 0t12 0t12 0t12 0t12 0`;
 // 표식: 물결 세 줄 아래에 금 n 개

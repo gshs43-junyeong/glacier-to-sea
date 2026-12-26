@@ -10,7 +10,7 @@ const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sm=(a,b,v)=>{v=cl((v-a)/(b-a));r
 // 막힌 시간(초): 비석이 한 번 빛난다, 표식이 스스로 빛난다, 표식에서 빛이 한 줄기 나온다. 글로는 아무 말도 하지 않는다. 그 뒤로는 AGAIN 초마다
 export const HINT=[75,170,290],AGAIN=80;
 // 비석이 선 자리. to 는 바라보는 곳
-const POST={ice:{p:[55.3,null,-77.2],y:67,to:[51.2,-75.2],amb:1.75},gorge:{p:[186.7,null,-82.7],y:26.5,to:[185.9,-87.5]},cistern:{p:[254.6,18.45,-69.35],to:[251.2,-66.9],n:4,amb:1.5},hall:{p:[283.2,null,-57.1],y:17.85,to:[280.7,-54.9],amb:1.5},forest:{p:[259.4,null,-66.4],y:30.5,to:[255.6,-68.6],amb:.62},ruins:{p:[341.2,null,-73.4],y:14.2,to:[338.2,-69.8]},light:{p:[438.5,null,-71.7],y:8.4,to:[435.4,-72.6]}};
+const POST={ice:{p:[55.3,null,-77.2],y:67,to:[51.2,-75.2],n:7,amb:1.75},gorge:{p:[186.7,null,-82.7],y:26.5,to:[185.9,-87.5]},cistern:{p:[254.6,18.45,-69.35],to:[251.2,-66.9],n:4,amb:1.5},hall:{p:[283.2,null,-57.1],y:17.85,to:[280.7,-54.9],amb:1.5},forest:{p:[259.4,null,-66.4],y:30.5,to:[255.6,-68.6],amb:.62},ruins:{p:[341.2,null,-73.4],y:14.2,to:[338.2,-69.8]},light:{p:[438.5,null,-71.7],y:8.4,to:[435.4,-72.6]}};
 export default function(act){
  const{THREE,PAL}=act,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),a=V(),b=V(),on=()=>act.puzzle&&!act.shotOff;
  // 빛 하나가 A 에서 B 로 간다. arc 는 가운데가 솟는 높이. 알갱이가 뒤따르고, 닿으면 fn 을 부른다
@@ -38,7 +38,8 @@ export default function(act){
    idx=i+1;const last=idx===3;if(last)lock=1e9;H.good();
    act.after(ok?.10:.45,()=>send(tip(Z[n]).clone(),mark(i),last?.75:.65,{arc:.35,r:.8,amp:.9},()=>{if(idx<=i&&!last)return;to[i]=1;act.sfx('worm_note',{pos:mark(i),gain:.7,pitch:2**(NOTE[n]/12)});act.glow({pos:mark(i),r:1.2,amp:1.1,vein:2,secs:.15}).stop(1.2);if(last)act.after(.45,solve)}))}
   // 풀림: 표식이 호박빛으로 달아오르고, 어귀의 얼음이 울며 갈라지고, 녹은 물이 온천 못을 위에서부터 채운다
-  function solve(){done=true;doneT=act.t;act.keep('pz_ice');flare=1;const m=mark(1);act.sfx('bell',{pos:m,gain:.5,pitch:1.5});act.shake(.2);act.buzz([30,40,60]);act.emit('solve',{id:'pz_ice'});
+  function solve(){done=true;doneT=act.t;act.keep('pz_ice');flare=1;const m=mark(1);act.sfx('bell',{pos:m,gain:.5,pitch:1.5});act.shake(.2);act.buzz([30,40,60]);act.emit('solve',{id:'pz_ice'});act.after(4.2,()=>found('m_ice'));   // 빙하의 몫 7. 협곡 3 과 저수조 4 로 갈라지고, 등대에서 다시 쓰인다
+   
    act.after(.55,()=>{act.sfx('ice_crack',{pos:V(55,71,-75),gain:.8,pitch:.65});act.sfx('root_groan',{pos:V(55,71,-75),gain:.5,pitch:.6});act.shake(.42);act.kick(.015);act.slow(.5,.12);for(const c of I){const d=c.p.distanceTo(Z[2].p);act.after(d/14,()=>{act.ice.ringIt(c,.6);act.ice.dust(c.p.x,c.p.y-.1,c.p.z,.3,7,.3);if(!c.pz&&c.id%3===1)act.after(.2+c.sd*.7,()=>act.ice.snap(c))})}});
    act.after(1.5,()=>{send(mark(2).setY(66.3),V(70.2,69.0,-84.6),1.3,{r:2.4,amp:1.6,arc:.8,k:1.4});act.sfx('water_rush',{pos:V(70,68,-78),gain:.7,pitch:.9})});act.after(2.3,()=>{front=70;nextPool=0;act.sfx('spirit_wake',{pos:V(74,66,-76),gain:.35,pitch:1})})}
   return{zone:'ice',id:'pz_ice',jump:['ice',[53.2,67.1,-75.4],-1.72,.06],
@@ -90,7 +91,8 @@ void main(){vec3 fn=${`vec3(${FN.toArray().map(v=>v.toFixed(3))})`};float aa=len
   function over(){lock=true;const p=front(at(Math.min(lv,6.2))).clone();act.after(.25,()=>{act.sfx('splash',{pos:p,gain:.6,pitch:.7});act.shake(.12);for(let i=0;i<4;i++)act.after(i*.09,()=>{const q=i*1.57+.4;act.fx.emit({pos:a.set(h.Q.c[0]+Math.cos(q)*.55,p.y-.05,h.Q.c[2]+Math.sin(q)*.55),vel:b.set(Math.cos(q)*.9,.5,Math.sin(q)*.9),n:20,spread:.45,size:.009,kind:2,color:[.18,.42,.40],life:.9,jitter:.12});act.drop(h.Q.c[0]+Math.cos(q)*1.3,h.Q.c[2]+Math.sin(q)*1.3,.9)})});drain(.7)}
   function solve(){done=true;act.keep('pz_hall');lock=true;const p=front(at(4)).clone();xk=1;act.sfx('bell',{pos:p,gain:.55,pitch:1.5});act.shake(.3);act.fov(3);act.buzz([30,40,60]);act.slow(.5,.12);act.glow({pos:p,r:2,amp:1.2,hue:1,vein:2,secs:.3}).stop(3);act.emit('solve',{id:'pz_hall'});
    for(let i=0;i<7;i++)if(i!==3)act.after(.5+i*.13,()=>{h.kick[i]=act.t;act.sfx('worm_note',{pos:M()[i],gain:.4,pitch:h.pitch(i)})});act.after(1.4,()=>{h.lit.fill(0);act.sfx('stone_slide',{pos:h.H.at(5.6,h.Q.end,h.Q.w[1]),gain:.6});act.shake(.3);h.free()})}
-  act.target({id:'pz_mark',zone:'cistern',label:'Touch',r:2.9,mat:'stone',can:()=>live()&&act.eye.x>272,pos(){if(!h)return null;let q=null,m=9;for(let i=0;i<7;i++){const k=M()[i],d=k.distanceTo(act.eye),c=a.copy(k).sub(act.eye).dot(act.dir)/Math.max(d,.01);if(d-c*1.5<m){m=d-c*1.5;q=k;near=i}}return q},touch});
+  act.target({id:'pz_mark',zone:'cistern',label:'Touch',top:1,r:3.6,mat:'stone',can:()=>live()&&act.eye.x>272,pos(){if(!h)return null;let q=null,m=9;for(let i=0;i<7;i++){const k=M()[i],d=k.distanceTo(act.eye),c=a.copy(k).sub(act.eye).dot(act.dir)/Math.max(d,.01);if(d-c*1.5<m){m=d-c*1.5;q=k;near=i}}return q},touch});
+  act.on('release',e=>{if(e.k>.1&&act.focus?.id==='pz_mark')touch()});   // 숨을 불어도 손을 댄 것과 같다
   return{zone:'cistern',id:'pz_hall',jump:['cistern',[279.6,18.1,-55.9],-2.3,.0],
    get at(){return[sum,lv,[...use],lock]},near:()=>act.cur==='cistern'&&live()&&a.set(h.Q.c[0],act.eye.y,h.Q.c[2]).distanceTo(act.eye)<8,done:()=>done,
    hint(s){if(lock)return;if(s===0){ghost=1;act.sfx('chime',{pos:front(at(4)).clone(),gain:.5,pitch:.5});for(const[i,n]of[1,2,3,5,6,7].entries())act.after(.7+i*.16,()=>{if(!done)h.kick[n-1]=act.t-.1})}
@@ -107,10 +109,10 @@ void main(){vec3 fn=${`vec3(${FN.toArray().map(v=>v.toFixed(3))})`};float aa=len
  const H={moved:false,cur:null,good(){if(this.cur){this.cur.w=0;this.cur.s=0}}},BAR={},ST={};
  // 비석: 구역마다 한 묶음. 글 그림이 늦게 오면 온 뒤에 세운다
  const stele=k=>{for(const S of Object.values(ST)){const i=S.list.findIndex(o=>o.k===k);if(i>=0)return[S,i]}return null},call=k=>{const q=stele(k);if(!q)return;q[0].call(q[1]);act.sfx('chime',{pos:q[0].at[q[1]].clone(),gain:.3,pitch:.5})};
- let R=null;const found=k=>{if(!R.has(k)){act.keep('rb_'+k);R.count();R.show(k,(t0=>()=>act.t-t0>4.5)(act.t))}if(k==='m_cistern'){const q=stele('cistern');q?.[0].mark(q[1],1)}};
+ let R=null;const found=k=>{if(!R.has(k)){act.keep('rb_'+k);R.count();R.show(k,(t0=>()=>act.t-t0>4.5)(act.t))}const q=stele(k.slice(2));if(q&&POST[k.slice(2)].n)q[0].mark(q[1],1)};
  const X5=five({act,send,on,H,BAR,found,call}),L=[ICE,X5.GORGE,X5.CIST,HALL,X5.FOREST,X5.RUINS,X5.LIGHT];L.forEach((p,i)=>{p.w=p.s=0;p.k=ORDER[i];const d=p.done;p.done=()=>d()||act.woke(p.id)});   // 아직 올라오지 않은 구역의 것도 기억에서 안다
- X5.LIGHT.prev=L.slice(0,6);R=makeRub(act,L);
- const live=new Map(),asked=new Set(),raise=(zone,z)=>{const l=L.filter(p=>p.zone===zone).map(p=>({k:p.k,...POST[p.k]}));loadText().then(t=>{if(ST[zone]||!live.has(zone))return;const S=ST[zone]=steles(act,zone,z,t,l,{amb:l[0].amb||1});if(act.woke('pz_cistern')&&zone==='cistern')S.mark(0,1);S.M.visible=on();
+ X5.LIGHT.prev=L.slice(0,6);if(act.woke('pz_ice'))act.keep('rb_m_ice');R=makeRub(act,L);
+ const live=new Map(),asked=new Set(),raise=(zone,z)=>{const l=L.filter(p=>p.zone===zone).map(p=>({k:p.k,...POST[p.k]}));loadText().then(t=>{if(ST[zone]||!live.has(zone))return;const S=ST[zone]=steles(act,zone,z,t,l,{amb:l[0].amb||1});l.forEach((o,i)=>{if(o.n&&act.woke('pz_'+o.k))S.mark(i,1)});S.M.visible=on();
    l.forEach((o,i)=>act.target({id:'st_'+o.k,zone,r:4.6,label:'Read',mat:'stone',can:()=>ST[zone]===S&&on()&&R.cur!==o.k,pos:()=>S.at[i],touch(){act.kick(.006);act.buzz(10);act.sfx('stone_step',{pos:S.at[i].clone(),gain:.35});act.after(.12,()=>act.sfx('spirit_hum',{pos:S.at[i].clone(),gain:.22,pitch:1.5}));S.read(i);R.show(o.k,()=>act.cur!==zone||S.at[i].distanceTo(act.eye)>4.9||a.copy(S.at[i]).sub(act.eye).normalize().dot(act.dir)<.45)}}))}).catch(()=>{})};
  // 퍼즐이 다 풀리기 전에는 그곳의 깨우기 대상이 집히지 않는다
  act.barred=id=>act.puzzle&&!!BAR[id]&&!BAR[id]();

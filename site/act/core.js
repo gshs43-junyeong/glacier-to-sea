@@ -110,7 +110,8 @@ export async function makeAct(o){
  for(const x of[c,btn])x.addEventListener('contextmenu',e=>e.preventDefault());   // 휴대전화에서 길게 누르면 뜨는 창
  addEventListener('keydown',e=>{const s=e.code==='Space';if(!s&&e.code!=='KeyE'||e.ctrlKey||e.metaKey||e.altKey||/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)||s&&e.target.tagName==='BUTTON')return;e.preventDefault();if(!e.repeat){o.grab();press('key',0,0,e.code)}});addEventListener('keyup',e=>{if(down?.src==='key'&&down.id===e.code)lift('key');else if(e.key==='Meta'&&down?.src==='key')cancel()});
  addEventListener('blur',cancel);document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
- const tmp=v3(),old=v3().copy(o.pos),fp=v3();let ft=-9,fk=null,lw=0,lh=0,box=[],mt=0;const TOP=[28,-28,58,-58,90,-90,122,-122,154,186,218];const measure=()=>{mt=act.t+1;lw=lab.offsetWidth/2;lh=lab.offsetHeight;box=['bar','pad','breath','st'].map(i=>document.getElementById(i)?.getBoundingClientRect()).filter(r=>r?.width)};addEventListener('resize',measure);
+ const tmp=v3(),old=v3().copy(o.pos),fp=v3();let ft=-9,fk=null,lw=0,lh=0,box=[],mt=0;const TOP=[28,-28,58,-58,90,-90,122,-122,154,186,218],UP=[-64,-96,-128,...TOP];   // top: 세어야 할 금을 이름표가 가리지 않게 위에 단다
+ const measure=()=>{mt=act.t+1;lw=lab.offsetWidth/2;lh=lab.offsetHeight;box=['bar','pad','breath','st'].map(i=>document.getElementById(i)?.getBoundingClientRect()).filter(r=>r?.width)};addEventListener('resize',measure);
  // 이름표의 너비는 바뀐 다음 장에 잰다. 글자를 바꾼 그 장에서 재면 브라우저가 화면 배치를 그 자리에서 다시 셈하느라 멎는다
  function seek(){let b=null,m=1e9;if(!act.tour)for(const g of T){if(g.zone&&!G[g.zone]?.visible&&g.zone!==act.cur||g.done&&g.hold&&!g.again||g.can&&!g.can()||act.barred(g.id))continue;const p=at(g);if(!p)continue;tmp.copy(p).sub(cam.position);const d=tmp.length();if(d>g.r)continue;const c=tmp.dot(act.dir)/Math.max(d,.01),need=d<1.2?.55:g.cos?g.cos:g.big?.80:g.hold&&!g.done?.85:d<3.2?.86:.90;if(c<need)continue;const s=(1-c)*6+d/g.r;if(s<m){m=s;b=g}}return b}
  function focus(){let b=seek();const tipped=down?.src==='mouse'&&tip();if(!b&&tipped){cam.getWorldDirection(act.dir);b=seek();if(!b)tip()}
@@ -120,7 +121,7 @@ export async function makeAct(o){
   const p=b&&(at(b)||st&&fp);if(p){fk=b;if(p!==fp)fp.copy(p);if(act.t>mt)measure();tmp.copy(p).project(cam);const x=cl((tmp.x*.5+.5)*innerWidth,40,innerWidth-40),y=cl((.5-tmp.y*.5)*innerHeight,60,innerHeight-84);   // 대상이 화면 끝에 걸려도 고리는 온전히 보인다
    const on=tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;if(!on&&st)return;ui.classList.toggle('on',on);ui.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
    // 이름표는 화면 안에 머물고, 단추에 가려지면 고리 위나 더 떨어진 빈 자리로 간다
-   const cx=cl(x,lw+10,innerWidth-lw-10),hit=t=>t<4||t+lh>innerHeight-4||box.some(r=>cx+lw>r.left-4&&cx-lw<r.right+4&&t+lh>r.top-4&&t<r.bottom+4),q=TOP.find(d=>!hit(y+(d<0?d-lh:d)))??28,up=q<0?q-lh:q;lab.style.transform=`translate(calc(-50% + ${(cx-x).toFixed(1)}px),${up-28}px)`}}
+   const cx=cl(x,lw+10,innerWidth-lw-10),hit=t=>t<4||t+lh>innerHeight-4||box.some(r=>cx+lw>r.left-4&&cx-lw<r.right+4&&t+lh>r.top-4&&t<r.bottom+4),q=(b.top?UP:TOP).find(d=>!hit(y+(d<0?d-lh:d)))??28,up=q<0?q-lh:q;lab.style.transform=`translate(calc(-50% + ${(cx-x).toFixed(1)}px),${up-28}px)`}}
  // ---------- 걸음: 발자국마다 step 을 알린다
  let wk=0,foot=0;
  function walk(dt){act.vel.copy(o.pos).sub(old).divideScalar(Math.max(dt,.001));if(act.vel.length()>8)act.vel.set(0,0,0);old.copy(o.pos);const s=Math.hypot(act.vel.x,act.vel.z);wk+=s*dt;if(wk>(s>2.2?1.05:.72)){wk=0;foot^=1;act.emit('step',{pos:o.pos.clone(),foot,run:s>2.2})}fieldTick(act,dt)}

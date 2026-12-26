@@ -155,8 +155,8 @@ void main(){vec3 V=normalize(cameraPosition-P),n=normalize(N+1e-5);float dist=di
   M.sm.visible=n>0;M.sm.geometry.instanceCount=NS;if(!any&&!n)quiet=true}
  // 걸음에 채인 조각이 미끄러져 간다
  act.on('step',({pos,run})=>{if(!M||quiet&&!M.sm.visible)return;let k=0;for(const s of SH)if(s.on){const x=s.p.x-pos.x,y=s.p.z-pos.z,d=Math.hypot(x,y);if(d<.62&&Math.abs(s.p.y-pos.y)<.4){const f=(run?2.6:1.5)*(1.1-d)*rnd(.7,1.2);s.v.set(act.vel.x*.7+x/(d||1)*f*.6,rnd(.2,.9),act.vel.z*.7+y/(d||1)*f*.6);s.w.set(rnd(-8,8),rnd(-8,8),rnd(-8,8));s.rest=0;s.hits=0;k++}}if(k)act.sfx('ice_ring',{pos,gain:Math.min(.12,.03*k),pitch:4})});
- let ic=null;const iTip=V(),tgI=act.target({id:'icicle',zone:'ice',label:'Flick',r:3.6,pos:()=>ic?iTip:null,can:()=>!!ic,touch(){ic&&flick(ic)}});
- function icFind(){ic=null;let m=.955;if(act.cam.position.x<42||act.cam.position.x>62)return;for(const c of I)if(!c.s&&c.g>.5){let bk=0,bc=0;const ad=c.pz&&act.puzzle?.03:0;for(const k of[.35,.6,.85]){a1.set(c.p.x,c.p.y-c.len*k,c.p.z).sub(act.eye);const d=a1.length();if(d>3.6)continue;const q=a1.dot(act.dir)/d;if(q>bc){bc=q;bk=k}}if(bc+ad>m){m=bc+ad;ic=c;c.hy=bk;iTip.set(c.p.x,c.p.y-c.len*bk,c.p.z)}}}
+ let ic=null;const iTip=V(),tgI=act.target({id:'icicle',zone:'ice',label:'Flick',r:5.6,pos:()=>ic?iTip:null,can:()=>!!ic,touch(){ic&&flick(ic)}});
+ function icFind(){ic=null;let m=.955;if(act.cam.position.x<42||act.cam.position.x>62)return;for(const c of I)if(!c.s&&c.g>.5){let bk=0,bc=0;const ad=c.pz&&act.puzzle?.03:0;for(const k of[.35,.6,.85]){a1.set(c.p.x,c.p.y-c.len*k,c.p.z).sub(act.eye);const d=a1.length();if(d>(c.pz&&act.puzzle?5.6:3.6))continue;const q=a1.dot(act.dir)/d;if(q>bc){bc=q;bk=k}}if(bc+ad>m){m=bc+ad;ic=c;c.hy=bk;iTip.set(c.p.x,c.p.y-c.len*bk,c.p.z)}}}
  // ================= 김: 사건마다 덩이 18개. 0 입김, 1 온천의 김
  let ei=0;const ev=(p,d,s,kind)=>{if(!M)return;const e=M.mist.material.uniforms;e.eA.value[ei].set(p.x,p.y,p.z,act.t);e.eB.value[ei].set(d.x,d.y,d.z,s);e.eC.value[ei].set(kind,rnd(),0,0);ei=(ei+1)%NE;M.till=Math.max(M.till,act.t+7)};
  const breath=(s,)=>{a2.set(0,-.10,0).add(act.eye).addScaledVector(act.dir,.16);ev(a2,a3.copy(act.dir).setY(act.dir.y-.10).normalize(),s,0)};
