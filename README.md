@@ -11,20 +11,22 @@ A real-time 3D world you walk through in the browser. Follow the meltwater from 
 
 **[Play it in the browser](https://gshs43-junyeong.github.io/glacier-to-sea/)** · A recent Chrome, Edge or Firefox, or Safari 17 or later. Made for computers with 8 GB of memory or more. The first visit downloads about 60 MB as you walk.
 
-## Two ways to play
+## What to do
 
-- **Walk.** No goals. Touch things or breathe on them, and grass, water and trees respond. What you wake stays awake.
-- **Puzzle.** The lighthouse is dark. To light it again, send the glacier's water all the way to the sea. The rest is for you to find: read the steles, look for marks, listen.
+The lighthouse is dark. To light it again, send the glacier's water all the way to the sea. The rest is for you to find: read the steles, look for marks, listen. Touch things or breathe on them, and grass, water and trees respond.
+
+There is no map and no fast travel. When you come back, you start where you left off.
 
 ## Controls
 
 | | Computer | Phone |
 |---|---|---|
 | Look | Drag the view, or ← → | Drag the view |
-| Walk | WASD or ↑ ↓, add Shift to run | Arrows at the lower left, keep holding ↑ to run |
+| Walk | WASD or ↑ ↓ | Arrows at the lower left |
+| Run | Hold Shift, or press R to keep running | The double arrow beside ↑ |
 | Touch | Click, or tap Space or E | Tap the view or the Breath button |
 | Breath | Press and hold, then let go | Press and hold, then let go |
-| Rubbings (puzzle) | Q or the button at the upper left | The button at the upper left |
+| Rubbings | Q or the button at the upper left | The button at the upper left |
 
 ## Run it yourself
 

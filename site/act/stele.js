@@ -46,7 +46,7 @@ void main(){vec4 q=qs[int(I.x+.5)];vec3 n=normalize(N),w=pow(abs(n),vec3(4.));w/
  float a_=clamp(floor(p.x/s+3.),0.,5.),lk=min(pl[int(a_+.5)],pl[int(a_+1.5)]);c+=h*F*lk*(1.-smoothstep(-aa,aa,ln))*(.30+.9*pow(.5+.5*sin(p.x*15.-time*2.4),6.));
  if(q.z>.01&&F>.5){float gg=gd(vec2(T.x,T.y-.47)/.46,gn[int(I.x+.5)])*.46-.0085;c+=vec3(1.,.56,.22)*q.z*((1.-smoothstep(-aa,aa,gg))*1.1+exp(-max(gg,0.)*60.)*.16);}
  c+=(a+.02)*life(P)*.6;gl_FragColor=vec4(clamp(air(c,P),0.,6.),1.);}`}),M=new THREE.Mesh(g,m);M.layers.set(1);M.frustumCulled=false;act.group(zone).add(M);act.warm(zone,M);
- if(z.walk){const f=z.walk.z.bind(z.walk);z.walk.z=(x,y)=>{if(act.puzzle&&M.parent)for(const o of feet){const a=x-o[0],b=-y-o[1],r=a*o[2]+b*o[3];if(Math.abs(r)<.66&&a*a+b*b-r*r<.075)return null}return f(x,y)}}
+ if(z.walk){const f=z.walk.z.bind(z.walk);z.walk.z=(x,y)=>{if(M.parent)for(const o of feet){const a=x-o[0],b=-y-o[1],r=a*o[2]+b*o[3];if(Math.abs(r)<.66&&a*a+b*b-r*r<.075)return null}return f(x,y)}}
  const S={M,v,at,N,list,near:-1,rd:Array(N).fill(0),read(i){S.rd[i]=1;v[i].y=0},call(i){v[i].w=1},mark(i,k){v[i].z=k},
   tick(dt){for(let i=0;i<N;i++){const d=at[i].distanceTo(act.eye);v[i].x=act.damp(v[i].x,d<6?1:0,2,dt);if(S.rd[i])v[i].y=Math.min(1,v[i].y+dt/1.5);else v[i].y=act.damp(v[i].y,0,1.4,dt);v[i].w*=Math.exp(-dt*.42)}},
   close(){M.removeFromParent();g.dispose();m.dispose()}};return S}

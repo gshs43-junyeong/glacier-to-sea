@@ -1,0 +1,11 @@
+// 여덟째 비석. 물길과 상관없고 등대 뒤에 혼자 서 있다. 금 열둘은 물의 몫이 아니라 열두 번째 기능 글쇠(F12)다
+// 비석을 읽는 동안, 개발자 도구에서 요소를 짚었을 때와 같은 네모와 꼬리표가 돌을 감싼다. 이 세계도 문서 한 장이라는 뜻이고, 그 문서의 첫 줄(index.html 맨 위의 주석)로 이끈다
+export const PAGE={k:'page',zone:'ruins',p:[444.6,null,-58.2],y:9.6,to:[446.2,-61.6],n:12};
+export function under(act){const D=document,e=D.createElement('div'),v=new act.THREE.Vector3();e.id='insp';e.hidden=true;e.setAttribute('aria-hidden','true');
+ e.innerHTML='<i></i><p><b>stone</b><u>#twelfth</u><span></span></p>';D.getElementById('rub').before(e);const tip=e.lastChild,num=tip.lastChild,css=D.createElement('style');
+ css.textContent='#insp{position:absolute;left:0;top:0;pointer-events:none;background:#f6b26b8c}#insp i{position:absolute;inset:9px;background:#6fa8dcb8}#insp p{position:absolute;left:0;margin:0;padding:5px 9px;background:#fff;color:#5f6368;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;border-radius:3px;box-shadow:0 2px 8px #0006}#insp b{color:#881280;font-weight:600}#insp u{color:#1a1aa6;text-decoration:none}#insp span{margin-left:14px}';D.head.append(css);let S=null,i=0,said=false;
+ return{show(s,k){S=s;i=k;if(said)return;said=true;console.log('%cYou turned the twelfth key.%c\nThe first line is not here in the console. Open Elements and scroll to the very top.','font:600 15px Georgia,serif;color:#2aa79a','font:13px Georgia,serif')},
+  // 돌의 여덟 모서리를 화면에 비춰 감싸는 네모를 낸다. on 이 거짓이 되면 사라진다
+  tick(on){if(!S||!on){if(!e.hidden)e.hidden=true;S=null;return}const o=S.list[i],y0=S.at[i].y-.22,dx=o.to[0]-o.p[0],dz=o.to[1]-o.p[2],l=Math.hypot(dx,dz),fx=dx/l,fz=dz/l;let x0=1e9,x1=-1e9,q0=1e9,q1=-1e9;
+   for(let c=0;c<8;c++){const s=c&1?.52:-.52,d=c&2?.16:-.16;v.set(o.p[0]+fz*s+fx*d,y0+(c&4?1.8:0),o.p[2]-fx*s+fz*d).project(act.cam);if(v.z>1){e.hidden=true;return}const x=(v.x*.5+.5)*innerWidth,y=(.5-v.y*.5)*innerHeight;x0=Math.min(x0,x);x1=Math.max(x1,x);q0=Math.min(q0,y);q1=Math.max(q1,y)}
+   const w=x1-x0,h=q1-q0,m=9;e.hidden=false;e.style.transform=`translate(${(x0-m).toFixed(1)}px,${(q0-m).toFixed(1)}px)`;e.style.width=(w+2*m).toFixed(1)+'px';e.style.height=(h+2*m).toFixed(1)+'px';num.textContent=`${w.toFixed(0)} × ${h.toFixed(0)}`;const up=q0-m>40;tip.style.top=up?'-34px':Math.min(h+2*m+6,innerHeight-q0-26)+'px';tip.style.left=Math.max(8-x0+m,0)+'px'}}}

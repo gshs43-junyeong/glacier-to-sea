@@ -131,6 +131,7 @@ if A.repo:
             for f in fs:
                 if not JUNK.search(f) and '__pycache__' not in d: cp(J(d,f),os.path.relpath(J(d,f),HERE))
     cp(J(HERE,'ship/gitignore'),'.gitignore')
+    cp(J(HERE,'ship/pages_index.html'),'index.html');open(J(A.repo,'.nojekyll'),'w').close()   # Pages 를 가지에서 바로 올리게 두어도 첫 주소에서 게임이 열리게 한다
     for f in('scene.py','tex.py','pack.py'): cp(J(HERE,'slice',f),'slice/'+f)   # 저수조의 원본을 만드는 스크립트. 없으면 넘어가지 않고 멈춘다
     for root in(A.data,A.src):   # 원본 쪽이 이긴다
         for d,_,fs in os.walk(root):

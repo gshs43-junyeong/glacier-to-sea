@@ -15,7 +15,7 @@
                            wake 는 한 번만 불리고 기억된다. 다시 왔을 때는 wake(true) 로 불리니 연출 없이 끝난 모습으로 만든다
                            nudge(first) 를 두면 아직 깨우지 않은 대상이 걷는 이를 부를 때(act/call.js, 3~4초마다) 함께 불린다. 제 몸을 살짝 움직이거나 빛내는 데 쓴다
    act.woke(id)            이미 깨웠는지     act.wokeCount()     act.keep(id) 깨우는 대상이 아닌 것(푼 퍼즐)을 기억한다
-   act.puzzle              퍼즐 방식인가(아니면 산책). 퍼즐은 act/puzzle.js 가 맡는다     act.barred(id)  퍼즐을 풀기 전이라 집히지 않는 대상인가     act.go(zone,[x,y,z],yaw,pit)  그 자리로 옮긴다
+   act.barred(id)  퍼즐을 풀기 전이라 집히지 않는 대상인가     act.go(zone,[x,y,z],yaw,pit)  그 자리로 옮긴다
    act.on(name,fn)/emit    gust{o,dir,s} step{pos,foot,run,ground} drop{x,z,amp} charge{k} release{k} touch{target} wake{id,target,quick} focus{target} splash zone{from,to}
    act.sfx(name,{pos,gain,pitch})  소리(sound.js 가 받는다. 없으면 조용하다)
                            pitch 는 배율이다(1 = 본디 높이, 2 = 한 옥타브 위, .5 = 아래). 가락 있는 소리는 가장 가까운 D 단조 5음으로 저절로 맞춘다
@@ -32,9 +32,9 @@ import {mods} from './index.js';
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),v3=()=>new THREE.Vector3();
 export async function makeAct(o){
  const{U,S,cam,Z,R,W,q,shot}=o,mq=matchMedia('(prefers-reduced-motion:reduce)');let calm=mq.matches;mq.addEventListener?.('change',e=>{calm=e.matches;if(calm){sl=1;slEnd=0;tr=0;try{navigator.vibrate?.(0)}catch(x){}}});const Q=[],ev={},G={},T=[],later=[],mem=new Set(),wait={};
- const KEYS={walk:'glacier-to-sea.woke',puzzle:'glacier-to-sea.puzzle'},had=m=>{try{const a=JSON.parse(localStorage.getItem(KEYS[m])||'[]');return Array.isArray(a)?a.filter(i=>typeof i==='string'&&i.length<64):[]}catch(e){return[]}};let mode=q.has('puzzle')?'puzzle':'walk';if(!shot&&!q.has('puzzle'))try{if(localStorage.getItem('glacier-to-sea.mode')==='puzzle')mode='puzzle'}catch(e){}if(!shot)for(const i of had(mode))mem.add(i);for(const i of(q.get('woke')||'').split(','))if(i)mem.add(i);const all=q.get('woke')==='all';
- const save=()=>{try{if(!shot)localStorage.setItem(KEYS[mode],JSON.stringify([...mem]))}catch(e){}};
- const act={THREE,U,S,cam,Z,R,W,TR:o.TR,PAL,shot,get calm(){return calm},t:0,get tour(){return o.tour()},get cur(){return o.cur()},get puzzle(){return mode==='puzzle'},pos:o.pos,vel:v3(),eye:cam.position,dir:v3(),windAt,focus:null,charge:0,ts:1,barred:()=>false,go:(...a)=>o.go(...a),floor:(x,z,y)=>{const f=o.floor(x,z,y??o.pos.y);return f?f[0]:null},
+ const KEY='glacier-to-sea.puzzle',had=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(i=>typeof i==='string'&&i.length<64):[]}catch(e){return[]}};if(!shot)for(const i of had())mem.add(i);for(const i of(q.get('woke')||'').split(','))if(i)mem.add(i);const all=q.get('woke')==='all';
+ const save=()=>{try{if(!shot)localStorage.setItem(KEY,JSON.stringify([...mem]))}catch(e){}};
+ const act={THREE,U,S,cam,Z,R,W,TR:o.TR,PAL,shot,get calm(){return calm},t:0,get tour(){return o.tour()},get cur(){return o.cur()},pos:o.pos,vel:v3(),eye:cam.position,dir:v3(),windAt,focus:null,charge:0,ts:1,barred:()=>false,go:(...a)=>o.go(...a),floor:(x,z,y)=>{const f=o.floor(x,z,y??o.pos.y);return f?f[0]:null},
   group(k){if(!G[k]){G[k]=new THREE.Group();G[k].visible=false;S.add(G[k])}return G[k]},
   on(n,f){(ev[n]??=[]).push(f);return()=>ev[n].splice(ev[n].indexOf(f),1)},emit(n,d={}){for(const f of ev[n]||[])try{f(d)}catch(e){console.error('상호작용 '+n+': '+e.message)}},
   async warm(k,g){const n=k&&k!==act.cur,on=zs[k];if(n)wait[k]=(wait[k]||0)+1;try{await o.warm(g,()=>!window.ready||k===act.cur,()=>!!k&&zs[k]!==on)}catch(e){console.warn('상호작용 '+(k||'')+' 준비: '+e.message)}finally{if(n)wait[k]--}},
@@ -70,8 +70,6 @@ export async function makeAct(o){
    // 바뀐 칸만 올린다(전체는 141 kB). 한 바퀴 돌았으면 두 토막이다
    if(pb.updateRanges.length>40){pb.clearUpdateRanges();pb.addUpdateRange(0,N*16)}else if(p0+n<=N)pb.addUpdateRange(p0*16,n*16);else{pb.addUpdateRange(p0*16,(N-p0)*16);pb.addUpdateRange(0,(p0+n-N)*16)}pb.needsUpdate=true;plive=act.t+6}};
  // ---------- 손댈 수 있는 것과 입력
- // 방식을 고른다. 산책과 퍼즐은 기억을 따로 두므로, 어느 쪽이든 깨운 것이 있으면 false 를 돌려주어 새로 열게 한다
- act.mode=m=>{if(m===mode)return true;const free=!mem.size&&!had(m).length;try{localStorage.setItem('glacier-to-sea.mode',m)}catch(e){}if(!free)return false;mode=m;return true};
  act.keep=id=>{if(!mem.has(id)){mem.add(id);save()}};
  act.woke=id=>all||mem.has(id);act.wokeCount=()=>mem.size;const at=g=>typeof g.pos==='function'?g.pos():g.pos;
  act.wake=(g,quick=false)=>{g=typeof g==='string'?T.find(x=>x.id===g):g;if(!g||g.done)return;g.done=true;if(!quick&&!act.tour){mem.add(g.id);save()}try{g.wake?.(quick)}catch(e){console.error('상호작용 '+g.id+': '+e.message)}act.emit('wake',{id:g.id,target:g,quick})};
@@ -90,7 +88,7 @@ export async function makeAct(o){
  const tapped=g=>{const m=mat(g),p=face(g);if(!p)return;const d=p.distanceTo(cam.position),k=Math.max(1,d*.22);act.sfx(m.s,{pos:p.clone(),gain:m.g,pitch:m.p});act.fx.emit({pos:p,vel:{x:0,y:.25,z:0},...m.e,size:m.e.size*k,jitter:.05*k});act.glow({pos:p,r:.7+.12*d,amp:.45,hue:m===MAT.lamp?1:0,secs:.35}).stop(1.5);act.kick(.008);act.buzz(8);rg.v+=5;if(g.hold){lab.classList.add('hey');clearTimeout(tapped.t);tapped.t=setTimeout(()=>lab.classList.remove('hey'),1400)}};
  // 누르기는 한 번에 하나다. 끌기로 바뀐 손(moved)과 아직 모으지 않은 화면 누르기는 숨 단추와 자판에 자리를 내준다
  // 퍼즐에서는 화면을 누른 그 자리의 것을 집는다: 누르고 있는 동안 눈길(act.dir)을 손끝 쪽으로 돌린다. 거기에 아무것도 없으면 가운데 것이 집힌다
- const tip=()=>{if(!down||down.src!=='mouse'||down.moved||!act.puzzle||Math.hypot(down.x-innerWidth/2,down.y-innerHeight/2)<18)return false;act.dir.set(down.x/innerWidth*2-1,1-down.y/innerHeight*2,.5).unproject(cam).sub(cam.position).normalize();return true};
+ const tip=()=>{if(!down||down.src!=='mouse'||down.moved||Math.hypot(down.x-innerWidth/2,down.y-innerHeight/2)<18)return false;act.dir.set(down.x/innerWidth*2-1,1-down.y/innerHeight*2,.5).unproject(cam).sub(cam.position).normalize();return true};
  let down=null,ph=0;const letgo=(g,k)=>{try{g.letgo?.(k)}catch(e){console.error('상호작용 '+g.id+': '+e.message)}};
  const press=(src,x=0,y=0,id=null,slop=7)=>{if(down&&!down.moved&&(down.held||down.src!=='mouse'||src==='mouse'))return;down={src,id,x,y,slop,t:act.t,moved:false};if(src==='mouse'&&tip())focus();
   const g=act.focus;rg.x=Math.min(rg.x,.88);rg.to=.80;if(g||src!=='mouse'){const p=g&&at(g);act.sfx(p?mat(g).s:'breath_in',{...(p&&{pos:p.clone()}),gain:.10,pitch:1.5});act.kick(-.004)}};
@@ -124,7 +122,7 @@ export async function makeAct(o){
    const cx=cl(x,lw+10,innerWidth-lw-10),hit=t=>t<4||t+lh>innerHeight-4||box.some(r=>cx+lw>r.left-4&&cx-lw<r.right+4&&t+lh>r.top-4&&t<r.bottom+4),q=(b.top?UP:TOP).find(d=>!hit(y+(d<0?d-lh:d)))??28,up=q<0?q-lh:q;lab.style.transform=`translate(calc(-50% + ${(cx-x).toFixed(1)}px),${up-28}px)`}}
  // ---------- 걸음: 발자국마다 step 을 알린다
  let wk=0,foot=0;
- function walk(dt){act.vel.copy(o.pos).sub(old).divideScalar(Math.max(dt,.001));if(act.vel.length()>8)act.vel.set(0,0,0);old.copy(o.pos);const s=Math.hypot(act.vel.x,act.vel.z);wk+=s*dt;if(wk>(s>2.2?1.05:.72)){wk=0;foot^=1;act.emit('step',{pos:o.pos.clone(),foot,run:s>2.2})}fieldTick(act,dt)}
+ function walk(dt){act.vel.copy(o.pos).sub(old).divideScalar(Math.max(dt,.001));if(act.vel.length()>8)act.vel.set(0,0,0);old.copy(o.pos);const s=Math.hypot(act.vel.x,act.vel.z);wk+=s*dt;if(wk>(s>3.4?1.45:s>2.2?1.05:.72)){wk=0;foot^=1;act.emit('step',{pos:o.pos.clone(),foot,run:s>2.2})}fieldTick(act,dt)}
  let M=[],zs={},pz=null;const ui_={z:'',b:null,r:null};
  // 구역이 올라오면 모듈을 연다. 걷는 이가 아직 다른 구역에 있으면 한 화면에 하나씩 나눠 열고, 다 될 때까지(wait) 그 구역의 물체를 그리지 않는다.
  // 그 사이 걷는 이가 들어서면 tick 이 남은 것을 그 자리에서 다 연다(버려진 구역의 그림을 쥔 옛 물체가 그려지지 않도록). zs[k] = 이번에 열린 모듈, todo = 남은 모듈

@@ -4,9 +4,9 @@
 //   #flow 물길이 하나 이어질 때 위쪽에 잠깐 흐르는 물길 그림. 첫 화면의 물길과 같은 선이다
 // 읽은 것은 act.keep('rb_이름') 으로 남는다. 글은 words.js, 표식은 MARKS
 import {WORDS,ORDER} from './words.js';
-const PLACE={ice:'Mouth of the ice cave',gorge:'Before the waterfall',cistern:'Cistern causeway',hall:'Fountain room',forest:'By the old tree',ruins:'Ruined courtyard',light:'Below the lighthouse'};
+const PLACE={ice:'Mouth of the ice cave',gorge:'Before the waterfall',cistern:'Cistern causeway',hall:'Fountain room',forest:'By the old tree',ruins:'Ruined courtyard',light:'Below the lighthouse',page:'Behind the lighthouse'};
 export const MARKS={m_ice:[7,'From the glacier'],m_gorge:[3,'Behind the waterfall'],m_cistern:[4,'In the cistern'],m_tank:[2,'Beside the tank'],m_wheel:[5,'In the wheel channel']};
-const SEQ=['ice','m_ice','gorge','m_gorge','cistern','m_cistern','hall','forest','ruins','m_tank','m_wheel','light'];
+const SEQ=['ice','m_ice','gorge','m_gorge','cistern','m_cistern','hall','forest','ruins','m_tank','m_wheel','light','page'];
 const DOT={pz_ice:[62,0],pz_gorge:[172,0],pz_cistern:[232,0],pz_hall:[286,0],pz_forest:[252,1],pz_ruins:[347,0],pz_light:[432,0]};
 const NS='http://www.w3.org/2000/svg',wave=y=>`M12 ${y}q6-9 12 0t12 0t12 0t12 0t12 0t12 0`;
 // 표식: 물결 세 줄 아래에 금 n 개
@@ -28,20 +28,20 @@ export function makeRub(act,L){const D=document,el=(t,id,h)=>{const e=D.createEl
 @media(max-width:600px){#abt{left:10px;top:10px}#rub{right:50%;top:68px;transform:translateX(50%);width:270px}#rub .paper{font-size:18.5px;padding:24px 14px 22px;line-height:1.8}#flow{top:66px;width:calc(100% - 48px)}#alb{padding:68px 14px 28px}#alb .gr{grid-template-columns:repeat(2,1fr);gap:20px 14px}#alb .paper{font-size:13px;padding:16px 4px;min-height:166px}}
 @media(max-height:480px){#rub{width:300px;top:50%;right:96px}#rub .paper{font-size:17px;padding:16px 14px;line-height:1.66}#abt{left:10px;top:10px}}`;D.head.append(css);
  const face=k=>MARKS[k]?glyph(MARKS[k][0]).replace('<svg','<svg style="--i:0"'):WORDS[k].map((t,i)=>`<p style="--i:${i}">${t}</p>`).join('');
- const has=k=>act.woke('rb_'+k),list=()=>SEQ.filter(has),count=()=>{const n=list().length;btn.hidden=!act.puzzle||!n;cnt.textContent=n;btn.setAttribute('aria-label',`Open rubbings, ${n} collected`)};
+ const has=k=>act.woke('rb_'+k),list=()=>SEQ.filter(has),count=()=>{const n=list().length;btn.hidden=!n;cnt.textContent=n;btn.setAttribute('aria-label',`Open rubbings, ${n} collected`)};
  let cur=null,off=0,timer=0;
  // 걷은 종이는 왼쪽 위 묶음으로 날아든다
  const put=()=>{if(!cur)return;const k=cur;cur=null;act.emit('rub',{k:null});count();if(calm()){card.hidden=true;return}const a=card.getBoundingClientRect(),b=btn.getBoundingClientRect();card.className='out';card.style.transform=`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.12) rotate(-7deg)`+(innerWidth>600?' translateY(-50%)':'');clearTimeout(timer);timer=setTimeout(()=>{card.hidden=true;card.style.transform='';card.className='';btn.classList.remove('hit');void btn.offsetWidth;btn.classList.add('hit')},480)};
  const show=(k,gone)=>{clearTimeout(timer);act.keep('rb_'+k);cur=k;off=gone;card.style.transform='';card.className='';card.innerHTML=`<div class="paper" style="clip-path:${torn(k.length*97+k.charCodeAt(k.length-1)*131)}">${face(k)}</div>`;card.hidden=false;void card.offsetWidth;card.className='in';act.emit('rub',{k})};
  card.onclick=put;const isOpen=()=>!alb.hidden,open=v=>{if(v===isOpen())return;if(v){put();const l=list();if(!l.length)return;alb.innerHTML=`<div class="gr">${l.map((k,i)=>`<figure style="--i:${i}"><div class="paper" style="clip-path:${torn(i*577+31)}">${face(k)}</div><figcaption>${MARKS[k]?.[1]||PLACE[k]}</figcaption></figure>`).join('')}</div>`;act.sfx?.('leaves',{gain:.25,pitch:1.5})}alb.hidden=!v;btn.setAttribute('aria-expanded',v);btn.style.zIndex=v?5:''};
  btn.onclick=()=>{open(!isOpen());btn.blur()};alb.onclick=()=>open(false);
- addEventListener('keydown',e=>{if(!act.puzzle||D.body.classList.contains('pre')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='KeyQ'&&!e.repeat)open(!isOpen());else if(e.code==='Escape'){if(isOpen())open(false);else put()}else if(isOpen()&&/^(Key[WASDE]|Arrow|Space)/.test(e.code)&&e.target!==btn)open(false)});
+ addEventListener('keydown',e=>{if(D.body.classList.contains('pre')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='KeyQ'&&!e.repeat)open(!isOpen());else if(e.code==='Escape'){if(isOpen())open(false);else put()}else if(isOpen()&&/^(Key[WASDE]|Arrow|Space)/.test(e.code)&&e.target!==btn)open(false)});
  // 물길 그림
  const [,,ra,rb]=flow.querySelectorAll('path'),G={};let laid=false;
  const lay=()=>{laid=true;for(const[k,[x,w]]of Object.entries(DOT)){const p=w?rb:ra,T=p.getTotalLength();let a=0,b=T;for(let i=0;i<18;i++){const m=(a+b)/2;p.getPointAtLength(m).x<x?a=m:b=m}const q=p.getPointAtLength(a),g=flow.querySelector(`[data-k=${k}]`);g.setAttribute('transform',`translate(${q.x} ${q.y})`);G[k]={g,p,at:a,T}}};
  let fT=0;const run=id=>{const o=G[id]||(lay(),G[id]);if(!o)return;for(const p of L)G[p.id].g.setAttribute('class',p.done()&&p.id!==id?'lit':'');flow.classList.add('on');clearTimeout(fT);const end=()=>{o.g.setAttribute('class','lit new');act.sfx('drop',{gain:.3,pitch:1.3});fT=setTimeout(()=>flow.classList.remove('on'),id==='pz_light'?6500:2600)};
   if(calm())return end();const r=o.p;r.style.visibility='visible';r.style.strokeDasharray=`46 ${o.T+60}`;r.animate([{strokeDashoffset:46},{strokeDashoffset:-(o.at-4)}],{duration:900+o.at*2.6,delay:500,fill:'both',easing:'cubic-bezier(.4,0,.45,1)'}).onfinish=()=>{end();r.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}).onfinish=()=>{r.style.visibility='hidden';r.getAnimations().forEach(a=>a.cancel())}}};
  act.on('touch',e=>{if(cur&&!/^st_/.test(e.target?.id||''))put()});act.on('release',()=>{if(cur)put()});
- act.on('solve',e=>{if(act.puzzle&&!act.tour&&DOT[e.id])act.after(1.2,()=>run(e.id))});
+ act.on('solve',e=>{if(!act.tour&&DOT[e.id])act.after(1.2,()=>run(e.id))});
  return{show,put,has,count,run,open,get cur(){return cur},get list(){return list()},
   tick(){if(cur&&off?.())put()}}}

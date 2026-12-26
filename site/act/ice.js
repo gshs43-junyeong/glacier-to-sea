@@ -48,7 +48,7 @@ export default function(act){
  // 천장에서 눈가루가 떨어진다
  const dust=(x,y,k,h=0,n=14,sp=.5)=>act.fx.emit({pos:a3.set(x,y,k),vel:a2.set(0,-.25-h,0),n,spread:.16,size:.0075,kind:4,color:[.62,.80,.92],life:3.4,jitter:sp,grav:.05,drag:1.7,alpha:.55});
  const roof=(x,k)=>{const f=floorAt(x,k,act.pos.y)??act.pos.y;return f+3.9};
- const tgWall=act.target({id:'ice_wall',zone:'ice',label:'Touch',r:4.1,pos:()=>aim.p,can:()=>!(ic?.n&&act.puzzle)&&aim.id===1&&act.t-aim.at<.6&&aim.p.x<58.5&&!(!aw&&TKP.distanceTo(act.eye)<5.6&&act.dir.dot(a1.copy(TKP).sub(act.eye).normalize())>.8),touch(){touchIce(aim.p,aim.n)}});
+ const tgWall=act.target({id:'ice_wall',zone:'ice',label:'Touch',r:4.1,pos:()=>aim.p,can:()=>!(ic?.n)&&aim.id===1&&act.t-aim.at<.6&&aim.p.x<58.5&&!(!aw&&TKP.distanceTo(act.eye)<5.6&&act.dir.dot(a1.copy(TKP).sub(act.eye).normalize())>.8),touch(){touchIce(aim.p,aim.n)}});
  function touchIce(p,n){const near=p.distanceTo(lastHit)<2.4&&act.t-hitT<14;lev=near?Math.min(4,lev+1):1;hitT=act.t;lastHit.copy(p);const big=lev>=3,nr=cl(p.distanceTo(act.eye)/1.5,.32,1),r=[0,1.5,1.9,2.5,3.0][lev]*nr;crack(p,n,r,.55+.45*nr);   // 코앞에서는 작고 가늘게
   flecks(p,n,10+lev*8,.8+.2*lev);
   act.sfx('ice_crack',{pos:p,gain:.45+.14*lev,pitch:1.25-.14*lev});act.after(.11,()=>act.sfx('ice_ring',{pos:p,gain:.4+.1*lev,pitch:2**((big?0:NOTE[Math.floor(rnd(3,8))])/12)}));act.after(.27,()=>act.sfx('ice_crack',{pos:p,gain:.22,pitch:1.7}));act.after(.45,()=>act.sfx('ice_crack',{pos:p,gain:.14,pitch:2.2}));
@@ -127,9 +127,9 @@ void main(){vec3 V=normalize(cameraPosition-P),n=normalize(N+1e-5);float dist=di
  gl_FragColor=vec4(clamp(air(min(c,vec3(9.)),P),0.,9.),L.z);}`;
  const set=(a,j,p,q,len,r,sd,gp,gl,e,f)=>{j*=16;a[j]=p.x;a[j+1]=p.y;a[j+2]=p.z;a[j+3]=len;a[j+4]=q.x;a[j+5]=q.y;a[j+6]=q.z;a[j+7]=q.w;a[j+8]=r;a[j+9]=sd;a[j+10]=gp;a[j+11]=gl;a[j+12]=e[0];a[j+13]=e[1];a[j+14]=e[2];a[j+15]=f};
  function ringIt(c,k=1){if(c.s)return;c.vib=Math.min(1.2,c.vib+k);c.vt=act.t;c.glow=Math.max(c.glow,k*1.3);c.gp=0;c.dirty=true;quiet=false;act.sfx('ice_ring',{pos:c.p,gain:.16+.4*k,pitch:2**(c.note/12)})}
- function flick(c){if(c.pz&&act.puzzle){c.gp=c.hy??.5;act.kick(.006,rnd(-.004,.004));act.buzz(8);c.pz();return}c.hits++;ringIt(c,1);c.gp=c.hy??.5;a1.set(c.p.x,c.p.y-c.len*c.gp,c.p.z);flecks(a1,a2.copy(act.dir).multiplyScalar(.5).clone(),7,.6);dust(c.p.x,c.p.y,c.p.z,.1,5,.08);act.kick(.006,rnd(-.004,.004));act.buzz(8);if(c.hits>=3)act.after(.10,()=>snap(c))}
+ function flick(c){if(c.pz){c.gp=c.hy??.5;act.kick(.006,rnd(-.004,.004));act.buzz(8);c.pz();return}c.hits++;ringIt(c,1);c.gp=c.hy??.5;a1.set(c.p.x,c.p.y-c.len*c.gp,c.p.z);flecks(a1,a2.copy(act.dir).multiplyScalar(.5).clone(),7,.6);dust(c.p.x,c.p.y,c.p.z,.1,5,.08);act.kick(.006,rnd(-.004,.004));act.buzz(8);if(c.hits>=3)act.after(.10,()=>snap(c))}
  // 떨어짐: 뿌리에서 금이 가고 잠깐 매달려 기울다가 떨어진다
- function snap(c){if(c.s||c.pz&&act.puzzle)return;c.s=1;c.t=act.t;c.hits=0;quiet=false;act.sfx('ice_crack',{pos:c.p,gain:.35,pitch:1.5+.3*c.sd});flecks(c.p,a2.set(0,-.6,0).clone(),10,.7)}
+ function snap(c){if(c.s||c.pz)return;c.s=1;c.t=act.t;c.hits=0;quiet=false;act.sfx('ice_crack',{pos:c.p,gain:.35,pitch:1.5+.3*c.sd});flecks(c.p,a2.set(0,-.6,0).clone(),10,.7)}
  function shard(p,v,l,r,e,w=6){const s=SH[si];si=(si+1)%NS;s.on=1;s.p.copy(p);s.v.copy(v);s.l=l;s.r=r;s.e=e;s.t=act.t;s.hits=0;s.rest=0;s.sd=rnd();s.f=floorAt(p.x,p.z,p.y)??s.f;s.q.setFromAxisAngle(a1.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize(),rnd(0,6.28));s.w.set(rnd(-w,w),rnd(-w,w),rnd(-w,w));active++;quiet=false}
  function shatter(c,f){const T=a1.set(0,-c.len,0).applyQuaternion(c.q).add(c.pos).clone(),D=c.pos.clone().sub(T).normalize(),sp=c.v.length(),n=Math.round(9+c.len*9),e=c.e.map(v=>v*.9+.02);
   for(let i=0;i<n;i++){const k=((i+rnd(0,.8))/n)**1.15,lo=1-k,q=T.clone().addScaledVector(D,k*c.len);q.y=Math.max(q.y,f+.02);const a=rnd(0,6.28),o=sp*(.10+.42*lo)*rnd(.5,1.25);   // 끝은 세게 튀고, 위쪽 토막은 뒤따라 떨어진다
@@ -145,7 +145,7 @@ void main(){vec3 V=normalize(cameraPosition-P),n=normalize(N+1e-5);float dist=di
    else if(c.s===2){any=c.dirty=true;for(let h=dt/2,i=2;i--;){c.v.y-=9.8*h;c.pos.addScaledVector(c.v,h);const w=c.w.length();q1.setFromAxisAngle(a1.copy(c.w).divideScalar(w||1),w*h);c.q.premultiply(q1)}a1.set(0,-c.len*c.g,0).applyQuaternion(c.q).add(c.pos);if(a1.y<c.f){shatter(c,c.f);c.s=3;c.t=t}}
    else if(c.s===3){any=true;if(t-c.t>24){c.g=.04;grow(c)}continue}
    if(c.s===3){set(A,c.id,c.p,c.q,0,0,0,0,0,c.e,0);M.ib.needsUpdate=true;c.dirty=false;continue}
-   if(c.dirty){set(A,c.id,c.pos,c.q,c.len*sm(0,1,c.g),c.r*(.35+.65*c.g),c.sd,c.gp,c.glow,c.e,c.s<2?c.n&&act.puzzle?-1-c.n:-1:0);M.ib.needsUpdate=true;c.dirty=false}}
+   if(c.dirty){set(A,c.id,c.pos,c.q,c.len*sm(0,1,c.g),c.r*(.35+.65*c.g),c.sd,c.gp,c.glow,c.e,c.s<2?c.n?-1-c.n:-1:0);M.ib.needsUpdate=true;c.dirty=false}}
   const B=M.sb.array;let n=0;for(let i=0;i<NS;i++){const s=SH[i];if(!s.on)continue;n++;const age=t-s.t;if(age>46){s.on=0;set(B,i,s.p,s.q,0,0,0,0,0,s.e,1);M.sb.needsUpdate=true;continue}
    if(s.rest<6||age>30){if(s.rest<6){s.v.y-=9.8*dt;s.p.addScaledVector(s.v,dt);const f=floorAt(s.p.x,s.p.z,s.p.y);if(f==null){s.p.x-=s.v.x*dt*1.5;s.p.z-=s.v.z*dt*1.5;s.v.x*=-.35;s.v.z*=-.35}else s.f=f;const rr=s.r*.75;
       if(s.p.y<s.f+rr){s.p.y=s.f+rr;if(s.v.y<-.6){if(s.hits<2&&s.l>.045&&-s.v.y>1.3)act.sfx('ice_ring',{pos:s.p,gain:.035,pitch:2**((NOTE[5+i%6]+12)/12)});s.hits++;s.v.y*=-rnd(.18,.36);s.v.x*=.8;s.v.z*=.8;s.w.multiplyScalar(.6)}else{s.v.y=0;const k=Math.hypot(s.v.x,s.v.z),g=Math.max(0,k-1.25*dt)/(k||1);s.v.x*=g;s.v.z*=g;   // 얼음은 잘 미끄러진다
@@ -156,7 +156,7 @@ void main(){vec3 V=normalize(cameraPosition-P),n=normalize(N+1e-5);float dist=di
  // 걸음에 채인 조각이 미끄러져 간다
  act.on('step',({pos,run})=>{if(!M||quiet&&!M.sm.visible)return;let k=0;for(const s of SH)if(s.on){const x=s.p.x-pos.x,y=s.p.z-pos.z,d=Math.hypot(x,y);if(d<.62&&Math.abs(s.p.y-pos.y)<.4){const f=(run?2.6:1.5)*(1.1-d)*rnd(.7,1.2);s.v.set(act.vel.x*.7+x/(d||1)*f*.6,rnd(.2,.9),act.vel.z*.7+y/(d||1)*f*.6);s.w.set(rnd(-8,8),rnd(-8,8),rnd(-8,8));s.rest=0;s.hits=0;k++}}if(k)act.sfx('ice_ring',{pos,gain:Math.min(.12,.03*k),pitch:4})});
  let ic=null;const iTip=V(),tgI=act.target({id:'icicle',zone:'ice',label:'Flick',r:5.6,pos:()=>ic?iTip:null,can:()=>!!ic,touch(){ic&&flick(ic)}});
- function icFind(){ic=null;let m=.955;if(act.cam.position.x<42||act.cam.position.x>62)return;for(const c of I)if(!c.s&&c.g>.5){let bk=0,bc=0;const ad=c.pz&&act.puzzle?.03:0;for(const k of[.35,.6,.85]){a1.set(c.p.x,c.p.y-c.len*k,c.p.z).sub(act.eye);const d=a1.length();if(d>(c.pz&&act.puzzle?5.6:3.6))continue;const q=a1.dot(act.dir)/d;if(q>bc){bc=q;bk=k}}if(bc+ad>m){m=bc+ad;ic=c;c.hy=bk;iTip.set(c.p.x,c.p.y-c.len*bk,c.p.z)}}}
+ function icFind(){ic=null;let m=.955;if(act.cam.position.x<42||act.cam.position.x>62)return;for(const c of I)if(!c.s&&c.g>.5){let bk=0,bc=0;const ad=c.pz?.03:0;for(const k of[.35,.6,.85]){a1.set(c.p.x,c.p.y-c.len*k,c.p.z).sub(act.eye);const d=a1.length();if(d>(c.pz?5.6:3.6))continue;const q=a1.dot(act.dir)/d;if(q>bc){bc=q;bk=k}}if(bc+ad>m){m=bc+ad;ic=c;c.hy=bk;iTip.set(c.p.x,c.p.y-c.len*bk,c.p.z)}}}
  // ================= 김: 사건마다 덩이 18개. 0 입김, 1 온천의 김
  let ei=0;const ev=(p,d,s,kind)=>{if(!M)return;const e=M.mist.material.uniforms;e.eA.value[ei].set(p.x,p.y,p.z,act.t);e.eB.value[ei].set(d.x,d.y,d.z,s);e.eC.value[ei].set(kind,rnd(),0,0);ei=(ei+1)%NE;M.till=Math.max(M.till,act.t+7)};
  const breath=(s,)=>{a2.set(0,-.10,0).add(act.eye).addScaledVector(act.dir,.16);ev(a2,a3.copy(act.dir).setY(act.dir.y-.10).normalize(),s,0)};

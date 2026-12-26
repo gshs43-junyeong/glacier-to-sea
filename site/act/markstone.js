@@ -32,8 +32,8 @@ void main(){int id=int(I+.5);vec4 q=qs[id];vec3 n=normalize(N),w=pow(abs(n),vec3
  vec3 h=mix(vec3(.16,.95,.88),vec3(1.,.56,.22),q.y);c+=h*(cut*(.05+1.45*k)+halo*.22*k+bd*.85*k*smoothstep(.30,.75,k))*(1.-cm);
  c=mix(c,mix(vec3(.030,.052,.012),vec3(.10,.150,.035),n2)*lit(P,normalize(n+(n2-.5)*1.6))*${(amb*1.3).toFixed(2)},cm);
  c+=(a+.02)*life(P)*.6;gl_FragColor=vec4(clamp(air(c,P),0.,6.),1.);}`}),M=new THREE.Mesh(g,m);M.layers.set(1);M.frustumCulled=false;act.group(zone).add(M);act.warm(zone,M);
- // 걷는 이가 돌을 뚫고 지나가지 못한다. 산책 방식에서는 길을 막지 않는다
- if(z.walk){const f=z.walk.z.bind(z.walk);z.walk.z=(x,y)=>{if(act.puzzle&&M.parent)for(const o of list)if((x-o.p[0])**2+(-y-o.p[2])**2<.17*(o.s||1))return null;return f(x,y)}}
+ // 걷는 이가 돌을 뚫고 지나가지 못한다
+ if(z.walk){const f=z.walk.z.bind(z.walk);z.walk.z=(x,y)=>{if(M.parent)for(const o of list)if((x-o.p[0])**2+(-y-o.p[2])**2<.17*(o.s||1))return null;return f(x,y)}}
  return{M,v,lv,at,N,to:list.map(()=>[0,0]),
   // 돌 i 의 빛과 색의 목표값. tick 이 부드럽게 옮긴다
   set(i,k,hue){this.to[i][0]=k;if(hue!==undefined)this.to[i][1]=hue},tick(dt){for(let i=0;i<N;i++){const t=this.to[i];v[i].x=act.damp(v[i].x,t[0],t[0]>v[i].x?14:4,dt);v[i].y=act.damp(v[i].y,t[1],8,dt)}},

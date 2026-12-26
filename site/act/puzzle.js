@@ -1,18 +1,19 @@
 // 물길 찾기(퍼즐). 표식 하나를 배워 읽고, 더한다. 물결 세 줄 아래의 금 수 = 물의 몫 = 음의 높이. 화면은 첫 화면에서 목표 하나만 말하고, 나머지는 곳마다 선 비석의 글과 표식에서 스스로 찾는다
-// 비석(stele.js, 글은 words.js)에 손을 대면 탁본(rub.js)이 뜬다. 일곱 곳을 이으면 등대에 불이 켜진다. 얼음동굴 어귀(읽기)와 분수실(더하기)은 여기에, 나머지 다섯은 five.js 에 있다. 산책 방식(act.puzzle 이 false)에서는 아무것도 하지 않는다.
+// 비석(stele.js, 글은 words.js)에 손을 대면 탁본(rub.js)이 뜬다. 일곱 곳을 이으면 등대에 불이 켜진다. 얼음동굴 어귀(읽기)와 분수실(더하기)은 여기에, 나머지 다섯은 five.js 에 있다.
 // 푼 것은 act.keep('pz_이름') 으로 남는다. 틀려도 잃는 것이 없고, 어디든 걸을 수 있다
 import {HU} from '../hall2.js';
 import {five} from './five.js';
 import {makeRub} from './rub.js';
 import {steles,loadText} from './stele.js';
 import {ORDER} from './words.js';
+import {PAGE,under} from './under.js';
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sm=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
 // 막힌 시간(초): 비석이 한 번 빛난다, 표식이 스스로 빛난다, 표식에서 빛이 한 줄기 나온다. 글로는 아무 말도 하지 않는다. 그 뒤로는 AGAIN 초마다
 export const HINT=[75,170,290],AGAIN=80;
 // 비석이 선 자리. to 는 바라보는 곳
 const POST={ice:{p:[55.3,null,-77.2],y:67,to:[51.2,-75.2],n:7,amb:1.75},gorge:{p:[186.7,null,-82.7],y:26.5,to:[185.9,-87.5]},cistern:{p:[254.6,18.45,-69.35],to:[251.2,-66.9],n:4,amb:1.5},hall:{p:[283.2,null,-57.1],y:17.85,to:[280.7,-54.9],amb:1.5},forest:{p:[259.4,null,-66.4],y:30.5,to:[255.6,-68.6],amb:.62},ruins:{p:[341.2,null,-73.4],y:14.2,to:[338.2,-69.8]},light:{p:[438.5,null,-71.7],y:8.4,to:[435.4,-72.6]}};
 export default function(act){
- const{THREE,PAL}=act,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),a=V(),b=V(),on=()=>act.puzzle&&!act.shotOff;
+ const{THREE,PAL}=act,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),a=V(),b=V(),on=()=>!act.shotOff;
  // 빛 하나가 A 에서 B 로 간다. arc 는 가운데가 솟는 높이. 알갱이가 뒤따르고, 닿으면 fn 을 부른다
  const runs=[];const send=(A,B,secs,o={},fn)=>{const g=act.glow({pos:A,r:o.r??1.1,amp:(o.amp??1)*(act.calm?.7:1),hue:o.hue||0,vein:2.2,secs:.12});runs.push({A:A.clone(),B:B.clone(),t:0,secs,arc:o.arc||0,g,n:0,c:o.hue?PAL.ember:PAL.live,k:o.k??1,lin:o.lin,fn})};
  const runTick=dt=>{for(let i=runs.length;i--;){const r=runs[i];r.t+=dt/r.secs;const k=cl(r.t),e=r.lin?k:k*k*(3-2*k);r.g.pos.lerpVectors(r.A,r.B,e);r.g.pos.y+=r.arc*4*e*(1-e);if((r.n-=dt)<0){r.n=.022;const d=r.g.pos.distanceTo(act.eye);act.fx.emit({pos:r.g.pos,vel:a.subVectors(r.B,r.A).multiplyScalar(.25/r.secs),n:3,spread:.16,jitter:.05,kind:0,size:(.010+.0022*d)*r.k,life:.8,drag:1.6,grav:0,color:r.c})}if(k>=1){runs.splice(i,1);r.g.stop(1);r.fn?.()}}};
@@ -111,15 +112,15 @@ void main(){vec3 fn=${`vec3(${FN.toArray().map(v=>v.toFixed(3))})`};float aa=len
  const stele=k=>{for(const S of Object.values(ST)){const i=S.list.findIndex(o=>o.k===k);if(i>=0)return[S,i]}return null},call=k=>{const q=stele(k);if(!q)return;q[0].call(q[1]);act.sfx('chime',{pos:q[0].at[q[1]].clone(),gain:.3,pitch:.5})};
  let R=null;const found=k=>{if(!R.has(k)){act.keep('rb_'+k);R.count();R.show(k,(t0=>()=>act.t-t0>4.5)(act.t))}const q=stele(k.slice(2));if(q&&POST[k.slice(2)].n)q[0].mark(q[1],1)};
  const X5=five({act,send,on,H,BAR,found,call}),L=[ICE,X5.GORGE,X5.CIST,HALL,X5.FOREST,X5.RUINS,X5.LIGHT];L.forEach((p,i)=>{p.w=p.s=0;p.k=ORDER[i];const d=p.done;p.done=()=>d()||act.woke(p.id)});   // 아직 올라오지 않은 구역의 것도 기억에서 안다
- X5.LIGHT.prev=L.slice(0,6);if(act.woke('pz_ice'))act.keep('rb_m_ice');R=makeRub(act,L);
- const live=new Map(),asked=new Set(),raise=(zone,z)=>{const l=L.filter(p=>p.zone===zone).map(p=>({k:p.k,...POST[p.k]}));loadText().then(t=>{if(ST[zone]||!live.has(zone))return;const S=ST[zone]=steles(act,zone,z,t,l,{amb:l[0].amb||1});l.forEach((o,i)=>{if(o.n&&act.woke('pz_'+o.k))S.mark(i,1)});S.M.visible=on();
-   l.forEach((o,i)=>act.target({id:'st_'+o.k,zone,r:4.6,label:'Read',mat:'stone',can:()=>ST[zone]===S&&on()&&R.cur!==o.k,pos:()=>S.at[i],touch(){act.kick(.006);act.buzz(10);act.sfx('stone_step',{pos:S.at[i].clone(),gain:.35});act.after(.12,()=>act.sfx('spirit_hum',{pos:S.at[i].clone(),gain:.22,pitch:1.5}));S.read(i);R.show(o.k,()=>act.cur!==zone||S.at[i].distanceTo(act.eye)>4.9||a.copy(S.at[i]).sub(act.eye).normalize().dot(act.dir)<.45)}}))}).catch(()=>{})};
+ X5.LIGHT.prev=L.slice(0,6);if(act.woke('pz_ice'))act.keep('rb_m_ice');R=makeRub(act,L);const UN=under(act);
+ const live=new Map(),asked=new Set(),raise=(zone,z)=>{const l=L.filter(p=>p.zone===zone).map(p=>({k:p.k,...POST[p.k]}));if(zone===PAGE.zone)l.push(PAGE);loadText().then(t=>{if(ST[zone]||!live.has(zone))return;const S=ST[zone]=steles(act,zone,z,t,l,{amb:l[0].amb||1});l.forEach((o,i)=>{if(o===PAGE||o.n&&act.woke('pz_'+o.k))S.mark(i,1)});S.M.visible=on();
+   l.forEach((o,i)=>act.target({id:'st_'+o.k,zone,r:4.6,label:'Read',mat:'stone',can:()=>ST[zone]===S&&on()&&R.cur!==o.k,pos:()=>S.at[i],touch(){act.kick(.006);act.buzz(10);act.sfx('stone_step',{pos:S.at[i].clone(),gain:.35});act.after(.12,()=>act.sfx('spirit_hum',{pos:S.at[i].clone(),gain:.22,pitch:1.5}));S.read(i);if(o===PAGE)UN.show(S,i);R.show(o.k,()=>act.cur!==zone||S.at[i].distanceTo(act.eye)>4.9||a.copy(S.at[i]).sub(act.eye).normalize().dot(act.dir)<.45)}}))}).catch(()=>{})};
  // 퍼즐이 다 풀리기 전에는 그곳의 깨우기 대상이 집히지 않는다
- act.barred=id=>act.puzzle&&!!BAR[id]&&!BAR[id]();
+ act.barred=id=>!!BAR[id]&&!BAR[id]();
  const hints=dt=>{H.cur=null;if(!on()||act.tour)return;for(const p of L){if(p.done()||!p.near())continue;H.cur=p;p.w+=dt;const at=p.s<3?HINT[p.s]:HINT[2]+AGAIN*(p.s-2);if(p.w>=at){p.s?p.hint(Math.min(p.s-1,1)):call(p.k);p.s++;act.emit('hint',{id:p.id,s:p.s})}}};
  act.pz={ICE,HALL,...X5,L,R,ST,POST,send,call,get state(){return L.map(p=>[p.id,p.done(),p.at,+p.w.toFixed(1),p.s])}};
  const pits=act.U.stl||={value:new Float32Array(7)};let vis=null;
  return{open(k,z){for(const p of L)if(p.zone===k)p.open(z);if(L.some(p=>p.zone===k))live.set(k,z)},
   close(k){for(const p of L)if(p.zone===k)p.close();live.delete(k);asked.delete(k);const S=ST[k];if(S){S.close();delete ST[k];for(let i=act.targets.length;i--;)if(act.targets[i].zone===k&&/^st_/.test(act.targets[i].id))act.targets.splice(i,1)}},
   tick(dt,t){runTick(dt);for(const p of L)p.tick(dt,t);hints(dt);const o=on();if(o!==vis){vis=o;R.count()}if(o)for(const[k,z]of live)if(!asked.has(k)){asked.add(k);raise(k,z)}for(const S of Object.values(ST)){S.M.visible=o;if(o)S.tick(dt)}
-   for(let i=0;i<7;i++){const v=pits.value[i],to=L[i].done()?1:0;if(v!==to)pits.value[i]=Math.abs(to-v)<.004?to:act.damp(v,to,1.1,dt)}R.tick()}}}
+   for(let i=0;i<7;i++){const v=pits.value[i],to=L[i].done()?1:0;if(v!==to)pits.value[i]=Math.abs(to-v)<.004?to:act.damp(v,to,1.1,dt)}R.tick();UN.tick(R.cur==='page')}}}
