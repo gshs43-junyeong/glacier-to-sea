@@ -37,6 +37,8 @@ float bellSh(vec3 P){vec3 e=P-bM[3].xyz;if(bM[3].w<.5||dot(e,e)>260.)return 1.;f
 const LINEZ=['ice','gorge','ruins'];
 let rfT=-1;   // 마지막으로 못의 반사를 그린 때
 // 제너레이터다: 형상을 만드는 긴 일 사이사이에 yield 하고, main.js 가 그때마다 화면을 쉬게 한다(zpk.js 의 slowly)
+// 유적의 그림자 지도. 유적 들머리의 땅 한 조각은 숲 구역의 것이라, 경계 가까이에서는 이것을 함께 읽어 아치의 그림자가 경계선에서 끊기지 않는다
+const RSH={sh2:{value:null},u2:{value:new THREE.Vector3()},v2:{value:new THREE.Vector3()},c2:{value:new THREE.Vector3()},d2:{value:new THREE.Vector3()},p2:{value:new THREE.Vector4(1,1,0,1)},o2:{value:0}};
 export function* make(p,base,plants,lm=[],tour=null){
  if(p.info.zone==='ruins')yield* prep(p);   // 새로 세운 물길의 해 그림자를 찍고 풀과 바닥을 손본다
  const CO=tour&&(p.info.zone||'gorge')==='gorge'?yield* corner(p,tour):null;   // 모퉁이 벽을 잇는 기둥. 그림자 그림을 올리기 전에 만든다
@@ -46,9 +48,10 @@ export function* make(p,base,plants,lm=[],tour=null){
  const H=p.info,GO=(H.zone||'gorge')==='gorge',h=H.shadow,G=new THREE.Group(),own=[],V3=a=>new THREE.Vector3(...a);
  const LP=GO&&p.meshes.some(m=>m.mat==='brook')&&h.data?yield* lip(p,h,new Uint16Array(h.data.buffer,h.data.byteOffset,h.w*h.h),stamp):null;   // 위 폭포의 턱: 벼랑 위 개울과 물줄기 사이를 메우는 기둥과 물
  const sh=new THREE.DataTexture(new Uint16Array(h.data.buffer,h.data.byteOffset,h.w*h.h),h.w,h.h,THREE.DepthFormat,THREE.UnsignedShortType);sh.internalFormat='DEPTH_COMPONENT16';sh.compareFunction=THREE.GreaterEqualCompare;sh.minFilter=sh.magFilter=THREE.LinearFilter;sh.needsUpdate=true;own.push(sh);h.data=null;
+ if(H.zone==='ruins'){RSH.sh2.value=sh;RSH.u2.value.set(...h.u);RSH.v2.value.set(...h.v);RSH.c2.value.set(...h.c);RSH.d2.value.set(...H.sundir);RSH.p2.value.set(h.sz,h.h/h.w,h.d0,h.ds);RSH.o2.value=1;own.push({dispose(){if(RSH.sh2.value===sh){RSH.sh2.value=null;RSH.o2.value=0}}})}
  const U={...base,sh:{value:sh},su:{value:V3(h.u)},sv:{value:V3(h.v)},sc_:{value:V3(h.c)},sp:{value:new THREE.Vector4(h.sz,h.h/h.w,h.d0,h.ds)},sd:{value:V3(H.sundir)},scol:{value:V3(H.suncol)},pl:{value:plants},px:{value:1},ctr:{value:GO?new THREE.Vector3(178,25.7,-76):new THREE.Vector3(0,-1e4,0)}};
  // 협곡의 상호작용(act/gorge.js 가 채운다). 처음 값은 모두 '아무 일 없음'이다
- const V4=(n,w=0)=>Array.from({length:n},()=>new THREE.Vector4(0,0,0,w));Object.assign(U,{fw:{value:V4(32,1)},fv:{value:V4(32)},gW:{value:V4(1)[0]},fC:{value:V4(1)[0]},fI:{value:new THREE.Vector4(0,0,-99,0)},fL:{value:V4(1)[0]},fM:{value:V4(1)[0]},fG:{value:new THREE.Vector4(0,0,-99,0)},fH:{value:V4(1)[0]},bM:{value:new THREE.Matrix4().makeScale(0,0,0)},bL:{value:V4(2)}});U.bM.value.elements[15]=0;
+ const V4=(n,w=0)=>Array.from({length:n},()=>new THREE.Vector4(0,0,0,w));Object.assign(U,{fw:{value:V4(32,1)},fv:{value:V4(32)},gW:{value:V4(1)[0]},fC:{value:V4(1)[0]},fI:{value:new THREE.Vector4(0,0,-99,0)},fL:{value:V4(1)[0]},fM:{value:V4(1)[0]},...(H.zone==='forest'?RSH:{}),fG:{value:new THREE.Vector4(0,0,-99,0)},fH:{value:V4(1)[0]},bM:{value:new THREE.Matrix4().makeScale(0,0,0)},bL:{value:V4(2)}});U.bM.value.elements[15]=0;
  const SWELL=GO?SWELL_:'',BSH=GO?BELLSH:'';
  const COM=`precision highp float;uniform highp sampler2DShadow sh;uniform vec3 su,sv,sc_,sd,scol,ctr;uniform vec4 sp;uniform float time;`+FIELD+AIR+`
 float shade1(vec2 q,float d){return q.x<.0005||q.y<.0005||q.x>.9995||q.y>.9995?1.:textureLod(sh,vec3(q,clamp(d,0.,1.)),0.);}   // 그래픽 칩이 네 칸을 한 번에 비교해 섞는다
@@ -61,7 +64,10 @@ ${BSH}float sunv(vec3 P,vec3 n){float gz=dot(n,n)>0.?1.-abs(dot(normalize(n+1e-5
  return s_${GO?'*(s_>0.?bellSh(P):0.)':''};}
 float sun1(vec3 P){vec3 r=P-sc_;return shade1(vec2(dot(r,su),dot(r,sv)/sp.y)/sp.x+.5,(dot(P,sd)-sp.z)/sp.w+.00045);}
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
-float sun_facing(vec3 b){return max(dot(b,sd),0.);}`;
+${H.zone==='forest'?`uniform highp sampler2DShadow sh2;uniform vec3 u2,v2,c2,d2;uniform vec4 p2;uniform float o2;
+float sh2_(vec2 q,float d){return q.x<.0005||q.y<.0005||q.x>.9995||q.y>.9995?1.:textureLod(sh2,vec3(q,clamp(d,0.,1.)),0.);}
+float sun2(vec3 P){P.y+=.05;vec3 r=P-c2;vec2 q=vec2(dot(r,u2),dot(r,v2)/p2.y)/p2.x+.5,e=vec2(.83,.56)*1.3/vec2(textureSize(sh2,0));float d=(dot(P,d2)-p2.z)/p2.w+.00045;return(sh2_(q+e,d)+sh2_(q-e,d)+sh2_(q+vec2(e.y,-e.x)*.5,d)+sh2_(q-vec2(e.y,-e.x)*.5,d))*.25;}
+`:''}float sun_facing(vec3 b){return max(dot(b,sd),0.);}`;
  // 세 방향 투영: 몫이 4 % 가 안 되는 방향은 읽지 않는다(mats.js 와 같은 식)
  const TRI=`vec4 tri(sampler2D t,vec3 p,vec3 w){w=max(w-.04,0.);w/=w.x+w.y+w.z;vec4 r=vec4(0.);float l=lodP(p);if(w.x>0.)r+=textureLod(t,p.zy,l)*w.x;if(w.y>0.)r+=textureLod(t,p.xz,l)*w.y;if(w.z>0.)r+=textureLod(t,p.xy,l)*w.z;return r;}
 vec3 triN(sampler2D t,vec3 p,vec3 w,out float h){w=max(w-.04,0.);w/=w.x+w.y+w.z;vec3 r=vec3(0.),c;float l=lodP(p);h=0.;if(w.x>0.){c=textureLod(t,p.zy,l).xyz;h=c.z*w.x;r=vec3(0.,c.y-.5,c.x-.5)*w.x;}if(w.y>0.){c=textureLod(t,p.xz,l).xyz;h+=c.z*w.y;r+=vec3(c.x-.5,0.,c.y-.5)*w.y;}if(w.z>0.){c=textureLod(t,p.xy,l).xyz;h+=c.z*w.z;r+=vec3(c.x-.5,c.y-.5,0.)*w.z;}return r;}`;
@@ -174,7 +180,7 @@ ${IC?X.LIME:''}
  a=mix(a,mc,mm*.95);${FO&&!d.COL?MOSSB:'b=normalize(mix(b,normalize(n+vec3(fz-.5,0.,fz2-.5)*.9),mm*.8));cav=mix(cav,.72+.5*fz,mm);'}${GO&&k===1?TURFG:''}
  ${k===1&&(RU||FO)?MEADOW(RU?'(1.-sand)':'fr_'):''}
  float ww=wet*(1.-mm*.7);${GO&&k<3?WET:'a*=mix(1.,.42,ww);'}
- float fc=dot(n,sd),vis=fc>-.02||mm>.01&&fc>-.3?sunv(${k===2?'P+vec3(0.,St.x<-.5||St.x>16000.?.6:0.,0.)':k===4?'P+sd*.30+vec3(0.,.06,0.)':'P'},n):0.,nl=max(dot(b,sd),0.)*${RU?'smoothstep(.0,.26,fc)':'smoothstep(-.02,.12,fc)'};${k===2&&!GO?'{float cu_=length(fwidth(N))/max(length(fwidth(P)),1e-5);nl*=1.-.75*smoothstep(3.,12.,cu_)*smoothstep(.92,.55,fc);}':''}${IC&&k===1?'{float gk=smoothstep(88.,106.,P.x);nl*=mix(1.,clamp(max(dot(b,vec3(.848,.318,.424)),0.)/max(dot(b,sd),.05),0.,1.3),gk);irr*=1.-.08*gk;}':''}   // 얼음 구역의 해는 협곡보다 높다. 경계로 갈수록 협곡의 해에 맞춘다. 돌의 깎인 모서리는 닳고 때가 껴, 그늘진 담에서 해를 받는 좁은 모서리만 하얗게 빛나지 않는다
+ float fc=dot(n,sd),vis=fc>-.02||mm>.01&&fc>-.3?sunv(${k===2?'P+vec3(0.,St.x<-.5||St.x>16000.?.6:0.,0.)':k===4?'P+sd*.30+vec3(0.,.06,0.)':'P'},n):0.;${FO&&k===1?'if(o2>.5&&fr_>0.)vis=mix(vis,sun2(P),fr_);':''}float nl=max(dot(b,sd),0.)*${RU?'smoothstep(.0,.26,fc)':'smoothstep(-.02,.12,fc)'};${k===2&&!GO?'{float cu_=length(fwidth(N))/max(length(fwidth(P)),1e-5);nl*=1.-.75*smoothstep(3.,12.,cu_)*smoothstep(.92,.55,fc);}':''}${IC&&k===1?'{float gk=smoothstep(88.,106.,P.x);nl*=mix(1.,clamp(max(dot(b,vec3(.848,.318,.424)),0.)/max(dot(b,sd),.05),0.,1.3),gk);irr*=1.-.08*gk;}':''}   // 얼음 구역의 해는 협곡보다 높다. 경계로 갈수록 협곡의 해에 맞춘다. 돌의 깎인 모서리는 닳고 때가 껴, 그늘진 담에서 해를 받는 좁은 모서리만 하얗게 빛나지 않는다
 vec3 S=${FO?'mix(scol,vec3(4.,2.55,1.35),fr_)':'scol'}*vis*(1.-.88*fsh*(1.-film));
  float hem=clamp(1.+(b.y-n.y)*.55+dot(b-n,V)*.10,.45,1.6);vec3 col=a*(S*nl*mix(1.,cav,.35)+irr*hem*cav);
  

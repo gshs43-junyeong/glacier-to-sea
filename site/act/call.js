@@ -6,7 +6,8 @@ export default function(act){const{THREE,PAL}=act,v=()=>new THREE.Vector3(),p=v(
  // 볕이 드는 곳에서는 빛이 묻히므로 세게, 어두운 곳에서는 여리게
  const LIT={ice:2.2,gorge:2.4,cistern:.75,forest:.7,ruins:2.6},warm=g=>/^(lamp|light|gate|bell)/.test(g.id);
  const face=(g,q)=>{f.copy(act.eye).sub(q);const d=f.length();return f.multiplyScalar(Math.min(g.big?.9:.18,d*.4)/Math.max(d,.01)).add(q)};
- function breathe(g,q,d,first){const w=warm(g),big=!!g.big,o=face(g,q);act.glow({pos:q,r:(big?1.5:.7)+.07*d,amp:(LIT[act.cur]||1)*(first?1.25:1),hue:w?1:0,vein:big?1.5:2.4,secs:.75}).stop(2.1);
+ function breathe(g,q,d,first){const w=warm(g),big=!!g.big,lp=/^lamp/.test(g.id),o=face(g,q);   // 등잔은 담에 붙어 있어, 세게 부르면 돌 틈이 전구처럼 빛난다
+  act.glow({pos:q,r:(big?1.5:.7)+.07*d,amp:(LIT[act.cur]||1)*(first?1.25:1)*(lp?.5:1),hue:w?1:0,vein:big?1.5:lp?1.1:2.4,secs:.75}).stop(2.1);
   const c=w?PAL.ember:PAL.live,n=first?16:9;for(let i=0;i<3;i++)act.after(i*.12,()=>act.fx.emit({pos:o0.copy(q).add(a.copy(o).sub(q)),vel:b.copy(act.eye).sub(q).normalize().multiplyScalar(.22).setY(.30+.10*i),n:n/3,spread:.16+.012*d,jitter:(big?.34:.10)+.012*d,kind:0,size:.0065+.0042*Math.min(d,16),life:1.9,drag:1.1,grav:-.012,color:c}));
   if(first&&act.t>quiet){quiet=act.t+5;act.sfx(w?'chime':'ripple_chime',{pos:q.clone(),gain:.16,pitch:w?.5:.75})}try{g.nudge?.(first)}catch(e){}}
  const o0=v();let go=null;

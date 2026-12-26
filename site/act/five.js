@@ -76,7 +76,7 @@ export function five({act,send,on,H,BAR,found,call}){
     if(!ok){if(s===0){S.v[2].x=1.4;C.v[0].x=1.3;note(S.at[2],7);act.after(.7,()=>note(C.at[0],2))}else send(C.at[0].clone(),S.at[0].clone(),1.8,{hue:1,r:1.4,amp:1.6,arc:1.5,k:1.3})}else flash(act.targets.find(g=>g.id==='gate').pos,2,1.8,1,2)},
    open(z){done=act.woke('pz_ruins')||act.woke('gate');seen=ok=done;d=done?[2,5]:[1,1];S=markStones(act,'ruins',z,[{p:[344.15,null,-59.7],n:d[0]},{p:[343.35,null,-57.35],n:d[1]},{p:[341.7,null,-55.5],n:7}].map(o=>({...o,y:14.3,to:[340.3,-60.6],s:.98})),{amb:1});C=markStones(act,'ruins',z,[{p:[346.35,null,-74.3],y:14,to:[341.6,-70.6],n:2,cover:done?0:1}])},
    close(){S?.close();C?.close();S=C=null},
-   tick(dt,t){if(!S)return;const o=on();S.M.visible=C.M.visible=o;S.set(0,ok?.8:.22,ok?1:0);S.set(1,ok?.8:.22,ok?1:0);S.set(2,.55+.1*Math.sin(t*1.57),1);S.tick(dt);C.set(0,seen?.8:.10+.08*Math.sin(t*1.57),1);C.tick(dt);if(seen)C.v[0].w=act.damp(C.v[0].w,0,3.5,dt)}}})();
+   tick(dt,t){if(!S)return;const o=on();S.M.visible=C.M.visible=o;S.set(0,ok?.8:.12,ok?1:0);S.set(1,ok?.8:.12,ok?1:0);S.set(2,.55+.1*Math.sin(t*1.57),1);S.tick(dt);C.set(0,seen?.8:.10+.08*Math.sin(t*1.57),1);C.tick(dt);if(seen)C.v[0].w=act.damp(C.v[0].w,0,3.5,dt)}}})();
  BAR.gate=()=>RUINS.at[3];
 
  // ==================== 등대: 곳마다 흐른 몫을 물이 흐른 차례로 맞춘다. 앞의 여섯 곳이 이어져야 불이 붙는다
@@ -88,6 +88,6 @@ export function five({act,send,on,H,BAR,found,call}){
    get at(){return[...d,ok]},near:()=>act.cur==='ruins'&&act.eye.x>426,done:()=>done,
    hint(s){if(!S)return;if(ok){flash(V(439.6,12.4,-64.3),2.4,2,1,2);return}d.forEach((n,i)=>{if(n===SONG[i])act.after(i*.3,()=>{if(S&&!ok){S.v[i].x=1.4;note(S.at[i],n,.5)}})})},
    open(z){done=act.woke('pz_light')||act.woke('light');ok=done;d=done?[...SONG]:[1,1,1,1,1];const h=Math.atan2(441-ST[0],-62-ST[1]);S=markStones(act,'ruins',z,[0,1,2,3,4].map(i=>{const q=h+(50-25*i)/57.2958;return{p:[ST[0]+Math.sin(q)*3.35,null,ST[1]+Math.cos(q)*3.35],y:9.6,to:ST,n:d[i],s:.84}}),{amb:1})},close(){S?.close();S=null},
-   tick(dt,t){if(!S)return;S.M.visible=on()&&act.eye.x>380;for(let i=0;i<5;i++){S.set(i,ok?.9+.15*Math.sin(t*2-i*.7):.18,ok?1:0)}S.tick(dt);if(!ok&&act.eye.x>424&&right()===5&&!left().length)check()}}})();
+   tick(dt,t){if(!S)return;S.M.visible=on()&&act.eye.x>380;for(let i=0;i<5;i++){S.set(i,ok?.9+.15*Math.sin(t*2-i*.7):.11,ok?1:0)}S.tick(dt);if(!ok&&act.eye.x>424&&right()===5&&!left().length)check()}}})();
  BAR.light=()=>LIGHT.at[5];
  return{GORGE,CIST,FOREST,RUINS,LIGHT}}

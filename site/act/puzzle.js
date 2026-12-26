@@ -10,7 +10,7 @@ const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sm=(a,b,v)=>{v=cl((v-a)/(b-a));r
 // 막힌 시간(초): 비석이 한 번 빛난다, 표식이 스스로 빛난다, 표식에서 빛이 한 줄기 나온다. 글로는 아무 말도 하지 않는다. 그 뒤로는 AGAIN 초마다
 export const HINT=[75,170,290],AGAIN=80;
 // 비석이 선 자리. to 는 바라보는 곳
-const POST={ice:{p:[55.3,null,-77.2],y:67,to:[51.2,-75.2]},gorge:{p:[186.7,null,-82.7],y:26.5,to:[185.9,-87.5]},cistern:{p:[254.6,18.45,-69.35],to:[251.2,-66.9],n:4,amb:1.5},hall:{p:[283.2,null,-57.1],y:17.85,to:[280.7,-54.9],amb:1.5},forest:{p:[259.4,null,-66.4],y:30.5,to:[255.6,-68.6],amb:.62},ruins:{p:[341.2,null,-73.4],y:14.2,to:[338.2,-69.8]},light:{p:[438.5,null,-71.7],y:8.4,to:[435.4,-72.6]}};
+const POST={ice:{p:[55.3,null,-77.2],y:67,to:[51.2,-75.2],amb:1.75},gorge:{p:[186.7,null,-82.7],y:26.5,to:[185.9,-87.5]},cistern:{p:[254.6,18.45,-69.35],to:[251.2,-66.9],n:4,amb:1.5},hall:{p:[283.2,null,-57.1],y:17.85,to:[280.7,-54.9],amb:1.5},forest:{p:[259.4,null,-66.4],y:30.5,to:[255.6,-68.6],amb:.62},ruins:{p:[341.2,null,-73.4],y:14.2,to:[338.2,-69.8]},light:{p:[438.5,null,-71.7],y:8.4,to:[435.4,-72.6]}};
 export default function(act){
  const{THREE,PAL}=act,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),a=V(),b=V(),on=()=>act.puzzle&&!act.shotOff;
  // 빛 하나가 A 에서 B 로 간다. arc 는 가운데가 솟는 높이. 알갱이가 뒤따르고, 닿으면 fn 을 부른다

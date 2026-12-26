@@ -117,7 +117,8 @@ export async function makeAct(o){
   // 지나가며 뜬 이름표는 1.5초는 남는다. 그동안 누르면 그 대상에 통한다. 누르고 있어야 깨는 것이 새로 집히면 곧장 넘어간다
   let st=false;const f=act.focus;if(f&&b!==f&&!(tipped&&b)&&act.t-ft<1.5&&!(b&&b.hold&&!b.done)&&!act.tour&&!(f.done&&f.hold&&!f.again)&&!(f.can&&!f.can())&&(f.zone===undefined||f.zone===act.cur)){const p=at(f)||(f===fk&&fp);if(p&&p.distanceTo(cam.position)<f.r+3){b=f;st=true}}
   if(down?.held&&down.g&&at(down.g))b=down.g;if(b!==act.focus){act.focus=b;ft=act.t;act.emit('focus',{target:b});if(b){lab.firstChild.textContent=b.label;lab.lastChild.hidden=!b.hold;lab.classList.remove('hey');ui.hidden=false;mt=act.t}else ui.classList.remove('on')}
-  const p=b&&(at(b)||st&&fp);if(p){fk=b;if(p!==fp)fp.copy(p);if(act.t>mt)measure();tmp.copy(p).project(cam);const x=(tmp.x*.5+.5)*innerWidth,y=(.5-tmp.y*.5)*innerHeight;const on=tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;if(!on&&st)return;ui.classList.toggle('on',on);ui.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  const p=b&&(at(b)||st&&fp);if(p){fk=b;if(p!==fp)fp.copy(p);if(act.t>mt)measure();tmp.copy(p).project(cam);const x=cl((tmp.x*.5+.5)*innerWidth,40,innerWidth-40),y=cl((.5-tmp.y*.5)*innerHeight,60,innerHeight-84);   // 대상이 화면 끝에 걸려도 고리는 온전히 보인다
+   const on=tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;if(!on&&st)return;ui.classList.toggle('on',on);ui.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
    // 이름표는 화면 안에 머물고, 단추에 가려지면 고리 위나 더 떨어진 빈 자리로 간다
    const cx=cl(x,lw+10,innerWidth-lw-10),hit=t=>t<4||t+lh>innerHeight-4||box.some(r=>cx+lw>r.left-4&&cx-lw<r.right+4&&t+lh>r.top-4&&t<r.bottom+4),q=TOP.find(d=>!hit(y+(d<0?d-lh:d)))??28,up=q<0?q-lh:q;lab.style.transform=`translate(calc(-50% + ${(cx-x).toFixed(1)}px),${up-28}px)`}}
  // ---------- 걸음: 발자국마다 step 을 알린다

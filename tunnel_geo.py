@@ -64,14 +64,14 @@ def inner():
     ca=np.random.default_rng(6).uniform([x0,y0],[x1,y1],(60000,2));ca=ca[KT.query(ca)[0]<4.9];Q_=darts(rad,ca);P=Q_[:,:2];sz=Q_[:,2];cid=CK.query(P)[1]
     s,l,z=fr(P);n=len(P);r1,r2,r3=g.random(n),g.random(n),g.random(n);al=np.abs(l);sc_=fr(CL)[0];W=width(s,l);dep=gate(P);cis=np.zeros(n,bool);far=s>S[-1]-9;cis[far]=ins(np.c_[P[far],z[far]+1.3])>.12
     small=sz<.5;big=(cr[cid,3]-.5)*2;nk=(np.abs(s-ALC[0])<2.5)&(l<-.7);wc=np.where(cr[cid,4]<.30,.42,np.where(cr[cid,4]<.62,.10,-.12))*ss(4,6,s)*(1-ss(S[-1]-11,S[-1]-9,s))*~nk;open_=(al<W+wc+(sz-.44)*.40+(r1-.5)*np.where(small,.24,.06))&(dep>2.75)&~cis;u=np.minimum(al/(W+np.maximum(wc,0)),1.15)
-    H=2.94+.30*big*ss(4,6,s)+np.where(small,.34*r2-.05,.07*r2)-(.95+.5*cr[cid,5])*u**2.8;H=np.where(dep<6,np.minimum(H,2.98),H);H=np.maximum(H,1.45+.35*r2);tone=np.clip(.5+.30*(cr[cid,2]-.5)*2+.16*(r3-.5)*2,0,1)
+    H=2.94+.09*big*ss(4,6,s)+np.where(small,.12*r2-.02,.06*r2)-(1.0+.22*cr[cid,5])*u**2.8;H=np.where(dep<6,np.minimum(H,2.98),H);H=np.maximum(H,1.45+.35*r2);tone=np.clip(.5+.30*(cr[cid,2]-.5)*2+.16*(r3-.5)*2,0,1)
     ac=(np.abs(s-ALC[0])<ALC[1])&(l<-.9);H=np.where(ac,np.maximum(H,2.25+.35*r2-.25*np.clip(-l-2,0,1)),H)
     q=at([ALC[0]-1.15,ALC[0]+1.25],-1.78)[:,:2];d=q[1]-q[0];ld=np.linalg.norm(d);d/=ld;e=P-q[0];t=np.clip(e@d,0,ld);fis=(np.linalg.norm(e-np.outer(t,d),axis=1)<.33+.05*r1)&open_;H=np.where(fis,6.3+.5*r1,H)   # 천장 틈
     q=at([ALC2-.8,ALC2+.75],1.15)[:,:2];d=q[1]-q[0];ld=np.linalg.norm(d);d/=ld;e=P-q[0];t=np.clip(e@d,0,ld);f2=(np.linalg.norm(e-np.outer(t,d),axis=1)<.24+.05*r1+.10*(sz>.6))&open_;H=np.where(f2,5.2+.5*r1,H);fis=fis|f2   # 둘째 틈: 두 굽이 사이에 좁게 떨어지는 하늘빛
     Cz=z+H;Fz=z-.7;stub=open_&(al-sz*.52>np.where(l<0,1.50,1.24))&(np.abs(s-ALC[0])>ALC[1]+.3)&(dep>4.2)&(s<S[-1]-3.5)&((cr[cid,1]<.62)|small&(r1<.5));Fz=np.where(stub,z+np.where(small,.08+.22*r2,np.where(cr[cid,3]<.5,.30,.52)+.05*r2),Fz)   # 벽 아래의 단: 덩이마다 높이가 같다
     Cz=np.where(cis,z+3.35,np.where(open_,Cz,-1e9));Fz=np.where(cis,z-.9,np.where(open_,Fz,1e9));use=open_|(cis&(al<3.1)&(far))
-    tl=gc.normal(0,.075,(nc,2))[cid]+g.normal(0,.022,(n,2));js=[np.cumsum(np.random.default_rng(k).uniform(*((.35,1.0) if small[k] else (.9,2.3)),20))+Z0-3+np.random.default_rng(k+9).random() for k,Z0 in enumerate(z)]
-    zl=np.round((fr(CL)[2]+.95+.5*cr[:,5])/.25)*.25;zl2=zl+.85+.4*cr[:,0];lw=.05+.13*cr[:,2]                                                        # 벽을 가로지르는 단: 덩이마다 한 높이
+    tl=gc.normal(0,.040,(nc,2))[cid]+g.normal(0,.022,(n,2));js=[np.cumsum(np.random.default_rng(k).uniform(*((.35,1.0) if small[k] else (.9,2.3)),20))+Z0-3+np.random.default_rng(k+9).random() for k,Z0 in enumerate(z)]
+    zl=np.round((fr(CL)[2]+.95+.5*cr[:,5])/.25)*.25;zl2=zl+.85+.4*cr[:,0];lw=.03+.05*cr[:,2]                                                        # 벽을 가로지르는 단: 덩이마다 한 높이
     cz=lambda k,p:Cz[k]+(p-P[k])@tl[k];fz=lambda k,p:Fz[k]+(p-P[k])@tl[k]*.6;cel=cells(P);uvw=lambda V:(lambda q:np.stack([q[0]/64,np.clip((V[:,2]-q[2])/8,0,1)],1))(fr(V));np_=0
     def panel(a,b,za,zb,own,nn):
         """a-b 위의 면. za, zb: 양 끝의 (아래, 위) 높이"""
@@ -81,14 +81,14 @@ def inner():
         t=(b-a)/L;e=min(.045,L*.3);m=max(1,round((L-2*e)/.21));U=np.r_[0,np.linspace(e,L-e,m+1),L]/L;zl_,zh=min(za[0],zb[0]),max(za[1],zb[1]);zl_ok=lambda q,a_,b_:a_+.15<q<b_-.15;k=max(1,round((zh-zl_)/.21));R=np.linspace(0,1,k+1)
         for j in js[own]:
             f=(j-zl_)/max(zh-zl_,1e-6)
-            if .06<f<.94 and h>.4: R=np.r_[R[np.abs(R-f)*h>.05],f-.018/h,f,f+.018/h]
+            pass   # 마디의 홈은 셰이더(tunnel.js)가 그린다. 형상으로도 파면 기운 면에서 얇은 조각이 막대처럼 튀어나온다
         zs=[] if small[own] or h<.9 else [q for q in(zl[cid[own]],zl2[cid[own]]) if zl_ok(q,zl_,zh)]
         for q in zs: f=(q-zl_)/(zh-zl_);R=np.r_[R[np.abs(R-f)*h>.05],f-.03/h,f+.03/h]
         R=np.sort(R);U=U.copy();R=R.copy();U[0]-=.012/L;U[-1]+=.012/L;R[0]-=.012/h;R[-1]+=.012/h;uu,rr=np.meshgrid(U,R,indexing='ij')   # 이웃한 면과 조금 겹쳐 실틈을 막는다
         lo=za[0]+(zb[0]-za[0])*uu;hi=za[1]+(zb[1]-za[1])*uu;Zz=lo+(hi-lo)*rr;V=np.stack([a[0]+(b-a)[0]*uu,a[1]+(b-a)[1]*uu,Zz],-1);ta=np.minimum(uu,1-uu)*L;ta=np.clip(ta/.06,0,1)*np.clip(np.minimum(rr,1-rr)*h/.05,0,1)
-        jn=np.abs(Zz[...,None]-js[own]).min(-1);gr=np.clip(1-jn/.016,0,1) if h>.4 else 0*jn;off=(noise3(V.reshape(-1,3),.55,3).reshape(uu.shape)*.022+(noise3(V.reshape(-1,3),1.5,2).reshape(uu.shape)*.075 if L>.45 and h>.6 else 0)+sum(lw[cid[own]]*np.clip((q-Zz)/.06+.5,0,1) for q in zs)*np.clip(uu*L/.14,0,1)*np.clip((1-uu)*L/.14,0,1)-gr*.030)*ta;V[...,:2]+=nn*off[...,None]
+        jn=np.abs(Zz[...,None]-js[own]).min(-1);gr=0*jn;off=(noise3(V.reshape(-1,3),.55,3).reshape(uu.shape)*.022+(noise3(V.reshape(-1,3),1.5,2).reshape(uu.shape)*.075 if L>.45 and h>.6 else 0)+sum(lw[cid[own]]*np.clip((q-Zz)/.06+.5,0,1) for q in zs)*np.clip(uu*L/.14,0,1)*np.clip((1-uu)*L/.14,0,1)-gr*.030)*ta;V[...,:2]+=nn*off[...,None]
         N=np.zeros(V.shape);N[...,:2]=nn;ed=np.where(uu<.5,-1,1)*np.clip(1-np.minimum(uu,1-uu)*L/max(e,.001),0,1);N[...,:2]+=t*(ed*.75)[...,None];N[...,2]+=np.clip(1-(1-rr)*h/.05,0,1)*.0-np.clip(1-rr*h/.05,0,1)*.0;N/=np.linalg.norm(N,axis=-1,keepdims=True)
-        for q in zs: N[...,2]+=np.exp(-((Zz-q)/.05)**2)*.9
+        for q in zs: N[...,2]+=np.exp(-((Zz-q)/.05)**2)*.30
         N/=np.linalg.norm(N,axis=-1,keepdims=True);cv=(1-.55*np.abs(ed))*(1-.6*gr);i,j=np.meshgrid(np.arange(len(U)-1),np.arange(len(R)-1),indexing='ij');w=len(R);i=(i*w+j).ravel();F=np.concatenate([np.stack([i,i+w,i+w+1],1),np.stack([i,i+w+1,i+1],1)]);V=V.reshape(-1,3);N=N.reshape(-1,3)
         f0=np.cross(V[F[0,1]]-V[F[0,0]],V[F[0,2]]-V[F[0,0]]);F=F if f0[:2]@nn>0 else F[:,::-1];M.add(V,F,N,cv.ravel(),uvw(V),-tone[own]);np_+=1
     def cap(pl,k,zf,up):

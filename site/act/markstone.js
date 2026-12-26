@@ -29,7 +29,7 @@ void main(){int id=int(I+.5);vec4 q=qs[id];vec3 n=normalize(N),w=pow(abs(n),vec3
  vec3 b=normalize(n+d*.55+vec3(0.,1.,0.)*clamp(up*26.,-1.,1.)*.6*rim);
  vec3 c=mix(a,a*.20,cut)*lit(P,b)*${amb.toFixed(2)};c+=rim*step(0.,up)*lit(P,b)*.10;
  float k=q.x,halo=exp(-max(gl-r,0.)*26.)*F,bd=smoothstep(.055,.030,ed)*smoothstep(.004,.018,ed)*F*step((T.y+.62)/1.08,ql[id]);
- vec3 h=mix(vec3(.16,.95,.88),vec3(1.,.56,.22),q.y);c+=h*(cut*(.05+1.45*k)+halo*.22*k+bd*.85*k)*(1.-cm);
+ vec3 h=mix(vec3(.16,.95,.88),vec3(1.,.56,.22),q.y);c+=h*(cut*(.05+1.45*k)+halo*.22*k+bd*.85*k*smoothstep(.30,.75,k))*(1.-cm);
  c=mix(c,mix(vec3(.030,.052,.012),vec3(.10,.150,.035),n2)*lit(P,normalize(n+(n2-.5)*1.6))*${(amb*1.3).toFixed(2)},cm);
  c+=(a+.02)*life(P)*.6;gl_FragColor=vec4(clamp(air(c,P),0.,6.),1.);}`}),M=new THREE.Mesh(g,m);M.layers.set(1);M.frustumCulled=false;act.group(zone).add(M);act.warm(zone,M);
  // 걷는 이가 돌을 뚫고 지나가지 못한다. 산책 방식에서는 길을 막지 않는다

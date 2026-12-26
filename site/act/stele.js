@@ -31,17 +31,17 @@ void main(){vec4 q=qs[int(I.x+.5)];vec3 n=normalize(N),w=pow(abs(n),vec3(4.));w/
  a=mix(vec3(.23,.22,.20),vec3(.45,.43,.385),dot(a,vec3(.8))*.55+no*.40+n2*.22);
  float mo=smoothstep(.52,.74,no*.52+n2*.24+max(n.y,0.)*.38+smoothstep(.62,-.05,T.y)*.30+smoothstep(.40,.52,abs(T.x))*.10);float pw=F*smoothstep(.50,.42,abs(T.x))*smoothstep(.62,.72,T.y)*smoothstep(1.58,1.50,T.y);mo*=1.-.85*pw;a=mix(a,vec3(.055,.085,.022)*(.7+.9*n2),mo*.8);
  // 글과 표식이 있는 면은 조금 갈아 낸 자리라 매끈하고 밝다
- float pn=F*smoothstep(.475,.455,abs(T.x))*smoothstep(.66,.68,T.y)*smoothstep(1.555,1.535,T.y),pe=F*(1.-smoothstep(.0,.010,abs(max(abs(T.x)-.463,max(.672-T.y,T.y-1.545)))));a=mix(a,a*1.22+.03,pn*(1.-mo*.7));d*=1.-.6*pn;
+ float pn=F*smoothstep(.475,.455,abs(T.x))*smoothstep(.66,.68,T.y)*smoothstep(1.555,1.535,T.y),pe=F*(1.-smoothstep(.0,.010,abs(max(abs(T.x)-.463,max(.672-T.y,T.y-1.545)))));a=mix(a,a*1.42+.06,pn*(1.-mo*.7));d*=1.-.6*pn;
  vec2 e=vec2(0.,.007);float aa=max(length(fwidth(T))*.7,.0014),t=F>.5?td(T):.02,up=F>.5?td(T+e)-td(T-e):0.;
  // 구멍 일곱과 그 사이의 물길
  vec2 p=vec2(T.x,T.y-.80);float s=.122,ci=clamp(floor(p.x/s+3.5),0.,6.),cx=p.x-(ci-3.)*s,pd=length(vec2(cx,p.y))-.0215,ln=max(abs(p.y+.006*sin(p.x*26.))-.0042,abs(p.x)-3.*s),me=abs(ci-I.y)<.5?abs(length(vec2(cx,p.y))-.038)-.0034:9.;
  float dg=min(min(t,pd),min(max(ln,.012-pd),me));if(F<.5)dg=9.;
  if(q.z>.01&&F>.5){float gg=gd(vec2(T.x,T.y-.47)/.46,gn[int(I.x+.5)])*.46-.0085;dg=mix(dg,min(dg,gg),smoothstep(0.,.6,q.z));}
  float cut=1.-smoothstep(-aa,aa,dg),rim=(1.-smoothstep(.0,.007+aa,dg))*(1.-cut),lo=clamp(up*60.,-1.,1.);
- vec3 b=normalize(n+d*.55+vec3(0.,1.,0.)*lo*(.75*rim+.5*cut)),lt=lit(P,b);vec3 c=mix(a,a*.10,max(cut*F,pe*.45))*lt*${amb.toFixed(2)};c+=rim*step(0.,up)*lt*.06;
+ vec3 b=normalize(n+d*.55+vec3(0.,1.,0.)*lo*(.75*rim+.5*cut)),lt=lit(P,b);vec3 c=mix(a,a*.07,max(cut*F,pe*.45))*lt*${amb.toFixed(2)};c+=rim*step(0.,up)*lt*.06;
  // 물빛: 다가서면 글에 엷게 스미고, 읽으면 위에서 아래로 차오른다
  float ty=(1.50-T.y)/.55,sw=q.y*1.35,fl=smoothstep(ty-.02,ty+.10,sw),hd=exp(-pow((ty+.04-sw)*11.,2.))*step(.001,q.y)*step(q.y,.999),wv=.75+.25*sin(T.x*9.+T.y*21.-time*1.6),k=fl*.85*wv+hd*1.6+q.w*(.5+.5*sin(T.y*9.+time*2.2));
- float tc=1.-smoothstep(-aa,aa,t),th=max(exp(-max(t,0.)*190.)-.055,0.)*1.1;vec3 h=vec3(.16,.95,.88);c+=h*F*(tc*k+(th*(1.-tc)*(.22*k+.08*q.x*wv)+tc*q.x*.34*(1.-smoothstep(.012,.040,dot(a*lt,vec3(.33))))));
+ float tc=1.-smoothstep(-aa,aa,t),th=max(exp(-max(t,0.)*190.)-.055,0.)*1.1;vec3 h=vec3(.16,.95,.88);c+=h*F*(tc*k+(th*(1.-tc)*(.22*k+.08*q.x*wv)+tc*q.x*.34*(1.-smoothstep(.005,.016,dot(a*lt,vec3(.33))))));
  float on_=pl[int(ci+.5)],pc=1.-smoothstep(-aa,aa,pd),ph=exp(-max(pd,0.)*42.);c+=h*F*on_*(pc*(1.0+.25*sin(time*1.57-ci*.7))+ph*.22);
  float a_=clamp(floor(p.x/s+3.),0.,5.),lk=min(pl[int(a_+.5)],pl[int(a_+1.5)]);c+=h*F*lk*(1.-smoothstep(-aa,aa,ln))*(.30+.9*pow(.5+.5*sin(p.x*15.-time*2.4),6.));
  if(q.z>.01&&F>.5){float gg=gd(vec2(T.x,T.y-.47)/.46,gn[int(I.x+.5)])*.46-.0085;c+=vec3(1.,.56,.22)*q.z*((1.-smoothstep(-aa,aa,gg))*1.1+exp(-max(gg,0.)*60.)*.16);}
