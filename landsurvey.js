@@ -1,0 +1,16 @@
+// 걸을 수 있는 땅 전체를 고르게 짚어 앞·왼·뒤·오른쪽과 위를 찍는다(survey.js 는 길 위만 본다). node landsurvey.js 구역 [자리 수, 기본 36] [장마다 줄, 기본 7]
+// 그림은 OUT/land_구역_번호.jpg. 칸마다 자리 번호와 play.js 의 p 에 그대로 넣을 (서,남,높이,yaw,pitch) 를 적는다. PTS="x,y,z;.." 이면 그 자리만 본다. PIT 는 넷을 볼 때의 pitch
+const s=require('./shot.js'),fs=require('fs'),path=require('path');(async()=>{const srv=s.serve(),b=await s.browser(),Q=(process.argv[2]||'ice,gorge,cistern,forest,ruins').split(','),NP=+(process.argv[3]||36),RW=+(process.argv[4]||7),PIT=+(process.env.PIT||0);
+for(const z of Q){const p=await s.page(b,480,270,'shot=1&fix=1&hold=1&noact=1&z='+z);
+ const pts=await p.evaluate(([zone,NP,own])=>{const w=__w;w.tour=false;window.__t=performance.now()+1e3;if(own)return own.split(';').map((e,i)=>[i,...e.split(',').map(Number)]);
+  const W=w.Z[zone].walk,st=.5,H=new Map(),q=[],k=(i,j)=>i*4096+j;for(let d=0;d<w.len;d+=.5){const a=w.crv.getPointAt(d/w.len),i=Math.round(a.x/st),j=Math.round(-a.z/st)+2048,h=W.z(i*st,(j-2048)*st);if(h!=null&&Math.abs(h-a.y)<.8&&!H.has(k(i,j))){H.set(k(i,j),h);q.push([i,j,h])}}
+  for(let n=0;n<q.length;n++){const[i,j,h]=q[n];for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]]){const m=k(i+a,j+c);if(H.has(m))continue;const g=W.z((i+a)*st,(j+c-2048)*st);if(g==null||Math.abs(g-h)>.8)continue;H.set(m,g);q.push([i+a,j+c,g])}}
+  const D=q.map(()=>1e9),L=[];let c=0;for(let n=0;n<NP&&n<q.length;n++){const o=q[c];L.push([n,o[0]*st,(o[1]-2048)*st,o[2]]);let m=-1,e=0;q.forEach((r,i)=>{D[i]=Math.min(D[i],Math.hypot(r[0]-o[0],r[1]-o[1],(r[2]-o[2])*2));if(D[i]>m){m=D[i];e=i}});c=e}
+  console.log(q.length);return L.sort((a,b)=>a[1]-b[1]).map((e,i)=>[i,...e.slice(1)])},[z,NP,process.env.PTS]);
+ for(let i=0,k=0;i<pts.length;i+=RW,k++){const u=await p.evaluate(async([L,zone,PIT])=>{const w=__w,R=w.R,cv=document.querySelector('canvas'),o=new OffscreenCanvas(2400,270*L.length),g=o.getContext('2d');g.font='15px sans-serif';let T=0,C=0;
+  for(let j=0;j<L.length;j++){const[n,x,y,h,y0]=L[j],yaw=y0??n*1.1;w.cur=zone;w.pos.set(x,h,-y);window.__norender=true;for(let i=0;i<300;i++){w.step(__t+=210);if(i>3&&!Object.values(w.Z).some(z=>z.state===1))break;await new Promise(r=>setTimeout(r,40))}
+   for(let q=0;q<5;q++){const a=((yaw+(q%4)*Math.PI/2+Math.PI)%(2*Math.PI))-Math.PI,pi=q===4?.55:PIT;w.yaw=a;w.pit=pi;window.__norender=true;for(let i=0;i<(q?4:20);i++)w.step(__t+=50);window.__norender=false;w.step(__t+=16);w.step(__t+=16);C=Math.max(C,R.info.render.calls);T=Math.max(T,R.info.render.triangles/1e4);
+   g.drawImage(cv,q*480,j*270,480,270);const tx=`#${n} ${x},${y},${h.toFixed(1)},${a.toFixed(2)},${pi}`;g.fillStyle='#000a';g.fillRect(q*480,j*270,g.measureText(tx).width+8,20);g.fillStyle='#fff';g.fillText(tx,q*480+4,j*270+15)}await new Promise(r=>setTimeout(r,0))}
+  const bl=await o.convertToBlob({type:'image/jpeg',quality:.88}),a=new Uint8Array(await bl.arrayBuffer());let str='';for(let i=0;i<a.length;i+=8192)str+=String.fromCharCode(...a.subarray(i,i+8192));return[btoa(str),T,C]},[pts.slice(i,i+RW),z,PIT]);
+  const f=path.join(s.OUT,`land_${z}_${k}.jpg`);fs.writeFileSync(f,Buffer.from(u[0],'base64'));console.log(f,'삼각형',u[1].toFixed(0),'호출',u[2])}
+ await p.close()}await b.close();srv.close();process.exit(0)})().catch(e=>{console.log('FAIL',e.message.slice(0,900));process.exit(1)});

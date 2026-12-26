@@ -1,0 +1,13 @@
+// 유적 둘레의 들판(유적 구역의 땅과, 그 옆에 떨어져 있는 숲의 땅 조각): 짧은 풀, 마른 풀, 흙, 이끼가 자리마다 섞인다.
+// 돌림이 다른 두 투영(p1, p2)을 되풀이 간격이 서로 나누어떨어지지 않는 크기로 읽어 무늬가 되풀이되어 보이지 않는다. 가까이서는 누운 풀잎을 한 가닥씩 그린다.
+// real.js 의 이끼 다음에 끼운다. md = 들판으로 덮는 정도. 위에서 내려다본 투영이라 가파른 데서는 풀이 늘어지므로, 거기는 이끼(벽에 맞춘 투영)에 넘긴다
+export const MEADOW=gate=>`{float md=mm*${gate}*smoothstep(.56,.76,n.y+(h3-.5)*.12);if(md>.01){vec2 p1=vec2(P.x*.83+P.z*.56,P.z*.83-P.x*.56),p2=vec2(P.x*.42-P.z*.91,P.z*.42+P.x*.91);
+ float l1=tex1(rn,p1*.041+.6).z,l2=tex1(rn,p2*.137+.2).z,l3=tex1(rn,p1*.47).z;vec3 g1=tex1(rn,vec2(p1.x*2.3,p1.y*.53)).xyz,g2=tex1(rn,vec2(p2.x*1.9,p2.y*.47)+.4).xyz;
+ float w_=smoothstep(.22,.46,l3),bl=clamp(mix(g1.z,g2.z,w_)*1.55-.06+(h-.5)*.35,0.,1.),dk=smoothstep(.45,.10,dot(irr,vec3(.333)));
+ float dry=smoothstep(.27,.46,l1*.55+l2*.45+(l3-.34)*.25),sl=smoothstep(.44,.56,l2*.45+l3*.45+h2*.08+(1.-n.y)*.25),ms=smoothstep(.34,.20,l1*.35+l2*.65)*(.55+.45*dk);
+ vec3 gr=mix(vec3(.020,.031,.009),vec3(.098,.128,.036),bl),dr=mix(vec3(.050,.038,.018),vec3(.240,.190,.102),bl),so=mix(vec3(.034,.026,.017),vec3(.122,.094,.063),clamp(h*.5+h2*.6-.05,0.,1.)),mo=mix(vec3(.018,.027,.008),vec3(.070,.088,.022),clamp(fz*.7+h*.4-.1,0.,1.));
+ vec3 mc_=mix(mix(gr,dr,dry*.85),mo,ms*.9);sl=smoothstep(.30,.70,sl+(h-bl)*.35);mc_=mix(mc_,so,sl);float gs=(1.-sl)*(1.-ms*.8);
+ vec3 bm=normalize(n+(vec3(.83,0.,.56)*(g1.x-.5)+vec3(-.56,0.,.83)*(g1.y-.5)*.3)*(1.-w_)*1.5*gs+(vec3(.42,0.,-.91)*(g2.x-.5)+vec3(.91,0.,.42)*(g2.y-.5)*.3)*w_*1.5*gs+(d2*.55+d*.4)*(1.-gs*.6));float cv=mix(mix(.62,1.05,h2),mix(.42,1.18,bl),gs);
+ float nm=smoothstep(7.5,3.5,dist);if(nm>0.){float px=dist*.0009;for(int i=0;i<4;i++){float fi=float(i),k_=7.3+fi*1.7,t=fi*1.31+.7;vec2 q=mat2(cos(t),sin(t),-sin(t),cos(t))*P.xz*k_+fi*5.7,c=floor(q),f=q-c-.5;float r=h31(vec3(c,131.+fi));if(r>mix(.18,.86,gs))continue;float r2=fract(r*57.31),r3=fract(r*131.7),an=r2*6.283;f-=vec2(r3-.5,fract(r*23.9)-.5)*.24;vec2 e=vec2(f.x*cos(an)+f.y*sin(an),f.y*cos(an)-f.x*sin(an));e.y+=(r3-.5)*1.5*e.x*e.x;
+   float tp=smoothstep(.44,-.30,e.x),wd=max(.0030*tp+.0008,px),en=smoothstep(.44,.38,abs(e.x)),y=e.y/k_,al=min(1.,(.0030*tp+.0008)/wd)*en*nm;mc_*=1.-.5*al*smoothstep(wd*3.6,wd,abs(y+.0022));float ln=al*smoothstep(wd*1.15,wd*.6,abs(y));vec3 lc=mix(mix(vec3(.050,.076,.020),vec3(.125,.160,.048),r3),mix(vec3(.130,.102,.052),vec3(.300,.245,.140),r3),step(.72-.5*dry,fract(r*317.)));mc_=mix(mc_,lc*(1.-.3*step(0.,y))*(.75+.4*tp),ln*.92);cv=mix(cv,1.05,ln*.8);bm=normalize(bm+vec3(-sin(an),0.,cos(an))*clamp(y/wd,-1.,1.)*ln*.4);}}
+ a=mix(a,mc_,md*.96);b=normalize(mix(b,bm,md*.9));cav=mix(cav,cv,md);mm*=1.-md*(.35+.65*sl);}}`;

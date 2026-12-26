@@ -1,0 +1,5 @@
+// 실제로 쓰는 경로(나눠 올리기)로 구역을 열고 GL 오류와 그림을 본다
+const s=require('./shot.js'),fs=require('fs');(async()=>{const srv=s.serve(),b=await s.browser(),p=await s.page(b,640,360,'fix=1&hold=1&z=ice');
+const r=await p.evaluate(async()=>{const w=__w,g=w.R.getContext(),o=[];w.tour=false;const z=w.Z.gorge;w.pos.set(118,52.6,-55);w.cam.position.set(118,54,-55);for(let i=0;i<400&&z.state!==2;i++){w.manage(performance.now());await new Promise(r=>setTimeout(r,60))}o.push('상태 '+z.state,'GL 오류 '+g.getError());return o});
+await p.evaluate(()=>{const e=document.getElementById('go');e.value='gorge';e.onchange({target:e});__w.pos.set(189,26.2,-80);__w.yaw=1.3;for(let i=0;i<5;i++)__w.step(performance.now()+30*i)});
+const u=await p.evaluate(()=>{for(let i=0;i<12;i++)__w.step(performance.now()+50*i+200);return [document.querySelector('canvas').toDataURL('image/png'),__w.R.getContext().getError(),__w.cur]});fs.writeFileSync(s.OUT+'/w_live.png',Buffer.from(u[0].split(',')[1],'base64'));console.log(r.join(' / '),'그린 뒤 오류',u[1],u[2]);await b.close();srv.close()})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

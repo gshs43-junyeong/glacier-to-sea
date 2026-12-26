@@ -1,0 +1,7 @@
+// 정지 화면: node still.js 목록.txt 폴더 [너비 2560] [높이 1440]     목록은 한 줄에 하나: 이름|질의|x,y,z,yaw,pitch|기다리는 초[|준비로 돌릴 자바스크립트]
+// 물에 비친 그림은 두세 화면에 한 번 다시 그리므로 끝에 네 화면을 그린다. play.js 와 달리 한 장씩 따로, 글자 없이 원래 크기의 JPEG 로 적는다. 질의 예: z=forest&woke=all
+const s=require('./shot.js'),fs=require('fs');(async()=>{const[,,L,D,W=2560,H=1440]=process.argv,srv=s.serve(),b=await s.browser();fs.mkdirSync(D,{recursive:true});let at='',p;
+ for(const l of fs.readFileSync(L,'utf8').split('\n').filter(x=>x.trim()&&x[0]!=='#')){const[n,q,v,t='1',js='']=l.split('|');if(q!==at){await p?.close();p=await s.page(b,+W,+H,'shot=1&fix=1&hold=1&'+q);at=q;await p.evaluate(()=>{const w=__w;w.__t=performance.now()+1e3;window.__adv=(sec,draw)=>{let n=Math.max(1,Math.round(sec*30));for(;n--;){window.__norender=!(draw&&n<1);w.__t+=1000/30;w.step(w.__t)}}})}
+  const r=await p.evaluate(([v,t,js])=>{const w=__w,act=w.act,put=()=>{w.pos.set(v[0],v[2],-v[1]);w.yaw=v[3];w.pit=v[4]};put();if(js)(0,eval)(js);__adv(t);put();for(let i=0;i<4;i++)__adv(.034,true);w.step(w.__t+=1);return[document.querySelector('canvas').toDataURL('image/jpeg',.93).split(',')[1],w.pos.toArray().map(x=>+x.toFixed(1)).join()]},[v.split(',').map(Number),+t,js]);
+  fs.writeFileSync(`${D}/${n}.jpg`,Buffer.from(r[0],'base64'));console.log(n,r[1])}
+ await b.close();srv.close();process.exit(0)})().catch(e=>{console.log('FAIL',e.message.slice(0,900));process.exit(1)});

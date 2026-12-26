@@ -1,0 +1,14 @@
+// 묶어 그리기(site/bundle.js)가 그림을 바꾸지 않는지, 호출이 얼마나 주는지 본다: node multicheck.js [구역,..] [간격 m, 기본 10] [방향, 기본 앞뒤]
+// 주 동선의 같은 자리, 같은 순간을 묶어서 한 번, 조각마다 따로 한 번 그려 화소와 삼각형을 견준다. 방향은 0 앞, 2 뒤, 1 왼쪽, 3 오른쪽(예 0123)
+const s=require('./shot.js');(async()=>{const srv=s.serve(),b=await s.browser(),Q=(process.argv[2]||'ice,gorge,cistern,forest,ruins').split(','),st=+(process.argv[3]||10),dirs=[...(process.argv[4]||'02')].map(Number);let bad=0;
+for(const z of Q){const p=await s.page(b,480,270,'shot=1&fix=1&hold=1&z='+z),{L:r,shaky}=await p.evaluate(async([zone,st,dirs])=>{const w=__w,R=w.R,gl=R.getContext(),W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,A=new Uint8Array(W*H*4),B=A.slice(),L=[];let shaky=0,t=performance.now()+1e3;w.tour=false;
+ for(let d=st/2;d<w.len;d+=st){const a=w.crv.getPointAt(d/w.len),n=w.crv.getPointAt(Math.min(1,(d+4)/w.len));let k0=null,m=.8;for(const k in w.Z){const h=w.Z[k].walk?.z(a.x,-a.z);if(h!=null&&Math.abs(h-a.y)<m){m=Math.abs(h-a.y);k0=k}}if(k0!==zone)continue;w.cur=zone;w.pos.set(a.x,a.y,a.z);window.__norender=true;
+  for(let i=0;i<300;i++){w.step(t+=210);if(i>3&&!Object.values(w.Z).some(z=>z.state===1))break;await new Promise(r=>setTimeout(r,40))}
+  for(const q of dirs){w.yaw=Math.atan2(a.x-n.x,a.z-n.z)+q*Math.PI/2;w.pit=0;window.__norender=true;for(let i=0;i<6;i++)w.step(t+=50);window.__norender=false;
+   const cap=(on,buf)=>{w.flip(on);let c=0;for(let k=0;k<4;k++){w.step(t);c=Math.max(c,R.info.render.calls)}const e=R.info.render.triangles;gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,buf);return[c,e]};const cmp=()=>{let n=0,m=0;for(let i=0;i<A.length;i++){const e=Math.abs(A[i]-B[i]);if(e){n++;m=Math.max(m,e)}}return[n,m]};
+   // 바다의 가림 질의는 답이 늦게 와서 같은 장면도 달라질 수 있다. 다르면 따로 그린 것끼리도 견주어, 그것끼리 같을 때만 다르다고 센다
+   let x,y,df,mx,same=0,un=0;for(let i=0;i<6;i++){x=cap(false,A);y=cap(true,B);[df,mx]=cmp();const eq=!df&&x[1]===y[1];if(eq){same=1;break}const x2=cap(false,B);if(!cmp()[0]&&x2[1]===x[1]&&++same>2)break;un++;await new Promise(r=>setTimeout(r,60))}if(un)shaky++;
+   L.push({at:Math.round(d)+'m('+a.x.toFixed(0)+','+(-a.z).toFixed(0)+')'+'앞왼뒤오'[q],c0:x[0],c1:y[0],t0:x[1],t1:y[1],df,mx,err:gl.getError()});await new Promise(r=>setTimeout(r,0))}}return{L,shaky}},[z,st,dirs]);
+ const mx=k=>r.length?Math.max(...r.map(e=>e[k])):0,D=r.filter(e=>e.df||e.t0!==e.t1||e.err);bad+=D.length;console.log(`${z}: 본 화면 ${r.length}, 호출 최대 ${mx('c0')}→${mx('c1')}, 200 넘는 화면 ${r.filter(e=>e.c0>200).length}→${r.filter(e=>e.c1>200).length}, 삼각형 최대 ${(mx('t0')/1e4).toFixed(1)}→${(mx('t1')/1e4).toFixed(1)}만, 그림이나 삼각형이 다른 화면 ${D.length}(따로 그려도 흔들려 다시 잰 화면 ${shaky})`);
+ for(const e of [...r].sort((a,b)=>b.c1-a.c1).slice(0,3))console.log(`   ${e.at} 호출 ${e.c0}→${e.c1}`);for(const e of D.slice(0,6))console.log(`   다름 ${e.at} 값 ${e.df}개 최대 ${e.mx} 삼각형 ${e.t0}→${e.t1} GL ${e.err}`);await p.close()}
+await b.close();srv.close();process.exitCode=bad?1:0})().catch(e=>{console.log('FAIL',e.message.slice(0,900));process.exit(1)});

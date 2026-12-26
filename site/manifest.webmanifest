@@ -1,0 +1,32 @@
+{
+ "name": "Glacier to Sea",
+ "short_name": "Glacier to Sea",
+ "description": "Walk a 3D world from an ice cave past a canyon waterfall, an underground cistern, a forest and ruins, all the way to the sea. Touch things or breathe on them, and grass, water and trees respond.",
+ "lang": "en",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#050909",
+ "theme_color": "#050909",
+ "icons": [
+  {
+   "src": "icon/192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon/512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon/512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

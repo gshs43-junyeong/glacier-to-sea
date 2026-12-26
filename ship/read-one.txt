@@ -1,0 +1,19 @@
+Glacier to Sea (single file)
+
+1. Unzip.
+2. Double-click glacier-to-sea.html. Your browser opens and the world loads.
+3. Press Start.
+
+Nothing to install, and no internet needed.
+A recent Chrome or Edge is recommended. Made for computers with 8 GB of memory or more.
+If nothing appears, drag the file into a Chrome window.
+
+Controls
+  Look      Drag the view
+  Walk      Arrow keys or WASD. Add Shift to run
+  Touch     Click, or tap Space or E
+  Breath    Press and hold to wake what is in front of you. Letting go sends out wind
+
+What you wake is saved in your browser. To undo it, reload and press Start over on the first screen.
+
+Uses three.js 0.170.0 (MIT) and the Gowun Batang typeface (SIL Open Font License). The three.js license is inside the HTML file.

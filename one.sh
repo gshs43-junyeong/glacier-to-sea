@@ -1,0 +1,3 @@
+#!/bin/bash
+# 화면을 그리는 시험을 한 번에 하나씩만 돌린다(자리를 하나 넘게 쥐지 않는다). ./one.sh 명령...
+exec flock out/one.lock timeout ${T:-170} "$@"

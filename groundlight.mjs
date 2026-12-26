@@ -1,0 +1,7 @@
+// 동선 점마다 둘레 땅의 구운 빛(세제곱근, irmax 를 곱한 값)을 글자 하나로 적는다
+import fs from 'fs';import{fileURLToPath}from'url';const S=fileURLToPath(new URL('./site/',import.meta.url)),src=fs.readFileSync(S+'zpk.js','utf8'),decode=(0,eval)('('+src.slice(src.indexOf('async function decode'),src.indexOf('// ---------- Worker')).trim()+')');
+const T=JSON.parse(fs.readFileSync(S+'world.json')).tour,G=new Map();
+for(const z of['ice','gorge','forest','ruins']){const r=await decode(new Uint8Array(fs.readFileSync(S+'z_'+z+'.png')));const q=Math.cbrt(r.H.irmax);console.log(z,'irmax',r.H.irmax,Object.keys(r.H).join());for(const m of r.meshes)if(m.mat==='rground'){const P=m.A.position[0],E=m.A.irr[0],N=m.A.normal[0];for(let i=0;i<P.length/3;i++){if(N[i*4+1]<80)continue;const e=(E[i*4]+E[i*4+1]+E[i*4+2])/765*q;if(e<.02)continue;const k=Math.floor(P[i*3]/2)*4096+Math.floor(P[i*3+2]/2);(G.get(k)||G.set(k,[]).get(k)).push([P[i*3],P[i*3+1],P[i*3+2],e])}}}
+let v=T.map(t=>{const a=[];const X=Math.floor(t[0]/2),Y=Math.floor(t[2]/2);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const q of G.get((X+i)*4096+Y+j)||[])if(Math.hypot(q[0]-t[0],q[2]-t[2])<1.9&&Math.abs(q[1]-t[1])<.9)a.push(q[3]);a.sort((p,q)=>p-q);return a.length<4?0:a[Math.floor(a.length*.6)]});
+const med=v.map((_,i)=>{const a=[-2,-1,0,1,2].map(k=>v[(i+k+v.length)%v.length]).sort((p,q)=>p-q);return a[2]});
+const mx=Math.max(...med);console.log('점',T.length,'최대',mx);let s='';for(const e of med)s+=String.fromCharCode(40+Math.round(e/1.6*50));fs.writeFileSync('tb.txt',s);console.log(s,/[\\`'"]/.test(s))

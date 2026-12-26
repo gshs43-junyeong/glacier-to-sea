@@ -1,0 +1,5 @@
+// README 그림(docs/*.jpg)과 미리보기 그림(site/og.jpg)을 다시 찍는다: node pics.js [이름 ...]
+const s=require('./shot.js'),fs=require('fs'),path=require('path');
+const L={ice:[1280,720,'z=ice','docs'],gorge:[1280,720,'z=gorge&p=196,76,26.4,1.5,0.1','docs'],cistern:[1280,720,'z=cistern','docs'],forest:[1280,720,'z=forest&p=209,99.2,30.8,-1.5,0.08','docs'],ruins:[1280,720,'z=ruins&p=397,77,2.92,-1.3,0.04','docs'],og:[1200,630,'z=gorge&p=196,76,26.4,1.5,0.1','site']};
+(async()=>{const srv=s.serve(),b=await s.browser();fs.mkdirSync(path.join(__dirname,'docs'),{recursive:true});for(const n of process.argv[2]?process.argv.slice(2):Object.keys(L)){const[w,h,q,d]=L[n],p=await s.page(b,w,h,'shot=1&fix=1&'+q);
+ const u=await p.evaluate(()=>{for(let i=0;i<4;i++)__w.step(performance.now()+20*i);return document.querySelector('canvas').toDataURL('image/jpeg',.88)});const f=path.join(__dirname,d,n+'.jpg');fs.writeFileSync(f,Buffer.from(u.split(',')[1],'base64'));console.log(f,Math.round(fs.statSync(f).size/1e3)+' KB');await p.close()}await b.close();srv.close()})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

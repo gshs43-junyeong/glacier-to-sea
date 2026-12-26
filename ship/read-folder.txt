@@ -1,0 +1,18 @@
+Glacier to Sea (folder)
+
+Unzip everything, then double-click the file below.
+It starts a small server that only this computer can see, and opens your browser. Close the black window when you are done.
+
+Mac: Start.command
+  If a window says it cannot be opened, close it, go to System Settings > Privacy & Security, scroll down and press Open Anyway.
+  A Mac blocks programs from the internet the first time.
+
+Windows: Start.bat
+  If "Windows protected your PC" appears, press More info, then Run anyway.
+  If an "Unknown publisher" window appears, press Run.
+
+If this is too much trouble, use the single-file version (glacier-to-sea-one-file.zip). You only open one HTML file.
+
+To run it yourself, run python3 -m http.server in the site folder and open http://localhost:8000.
+
+Uses three.js 0.170.0 (MIT) and the Gowun Batang typeface (SIL Open Font License). The licenses are in site/LICENSE-three.js.txt and site/LICENSE-font.txt.

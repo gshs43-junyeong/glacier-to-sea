@@ -1,0 +1,3 @@
+// 한 화면을 그리는 시간(소프트웨어 렌더러라 전후 비교용): SITE=폴더 node speed.js "쿼리" ...
+const s=require('./shot.js');(async()=>{const srv=s.serve(),b=await s.browser();for(const q of process.argv.slice(2)){const p=await s.page(b,640,360,'shot=1&fix=1&'+q);
+console.log(process.env.SITE||'지금',q,await p.evaluate(()=>{const g=__w.R.getContext(),px=new Uint8Array(4),L=[];let t=performance.now();for(let i=0;i<9;i++){const a=performance.now();__w.step(t+=20);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);L.push(performance.now()-a)}L.sort((a,b)=>a-b);return '가운데값 '+L[4].toFixed(0)+' ms, 최소 '+L[0].toFixed(0)}));await p.close()}await b.close();srv.close()})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

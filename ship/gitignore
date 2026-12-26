@@ -1,0 +1,18 @@
+# 만들어지는 것
+/dist/
+/release/
+/out/
+/shots/
+/old/
+__pycache__/
+node_modules/
+.DS_Store
+/.venv/
+/slice/site/
+# 굽는 동안 생기는 중간 결과물(수백 MB)
+*.pkl
+*.npz
+*.npy
+*.log
+*.exr
+*.blend*

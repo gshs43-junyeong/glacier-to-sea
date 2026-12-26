@@ -1,0 +1,7 @@
+// 저수조 굴 안에서 이웃 구역을 껐을 때 화면이 달라지는지: 달라진 픽셀이 0 이면 그리지 않아도 된다
+const s=require('./shot.js');(async()=>{const srv=s.serve(),b=await s.browser(),p=await s.page(b,240,135,'shot=1&fix=1&z=cistern');
+const r=await p.evaluate(async()=>{const w=__w,G=w.R.getContext(),o=[];w.tour=false;for(const k in w.Z)while(w.Z[k].state<2){w.open(w.Z[k]);await new Promise(r=>setTimeout(r,60))}
+ const P=[];for(let d=0;d<w.len;d+=3){const a=w.crv.getPointAt(d/w.len),h=w.Z.cistern.walk.z(a.x,-a.z);if(h!=null&&Math.abs(h-a.y)<.8&&(a.x>210&&a.x<240||a.x>268))P.push(a)}
+ const buf=()=>{const d=new Uint8Array(240*135*4);G.readPixels(0,0,240,135,G.RGBA,G.UNSIGNED_BYTE,d);return d};
+ const T=performance.now();for(const a of P){for(const [n,k,yw] of a.x<245?[['gorge','gorge',1.57]]:[['ruins','ruins',-1.57]]){while(w.Z[k].state<2){w.open(w.Z[k]);await new Promise(r=>setTimeout(r,60))}w.pos.set(a.x,a.y,a.z);w.cur='cistern';w.yaw=yw;const t=performance.now();for(let i=0;i<3;i++)w.step(t);const z=w.Z[k],vis=z.group.visible;w.R.render(w.S,w.cam);const A=buf();z.group.traverse(q=>{q.userData.v=q.visible});const gv=z.group.visible;z.group.visible=false;w.R.render(w.S,w.cam);const B=buf();z.group.visible=gv;let c=0;for(let i=0;i<A.length;i+=4)if(Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2])>6)c++;o.push([a.x.toFixed(0)+','+(-a.z).toFixed(0),n,vis,c])}if(performance.now()-T>80000)break}return o});
+console.log(r.map(x=>x.join(' ')).join('\n'));await b.close();srv.close()})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});
