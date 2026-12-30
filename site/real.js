@@ -22,6 +22,7 @@ import {leafF,leafV,leafId} from './leaf.js';
 import {prep} from './act/ruinsgeo.js';
 import {hAt} from './act/gorge.js';
 import {brooks,stamp,brookV,brookF} from './brook.js';
+import {bow} from './bow.js';   // 협곡의 무지개
 import {iceFall} from './icefall.js';   // 얼음동굴의 폭포
 import {splash,spatter,make as makeFall,small as smallFall,fallGeo,flow,waterP,maps,BOIL,WET,WETSH} from './fall.js';   // 협곡의 폭포, 못, 물보라
 // 못에 번지는 너울. fI=(떨어진 자리 x,z, 시각, 높이)
@@ -240,7 +241,7 @@ void main(){vec2 f=(K.zw*2.-1.);float sp_=length(f);vec3 V=normalize(cameraPosit
  float fk_=K.y;float tx=a.z*.55+b.z*.6;float foam=smoothstep(.98-fk_*1.05,1.18-fk_*.55,tx+fk_*.18);foam=max(foam,smoothstep(.05,.0,d)*.22*smoothstep(.45,.7,tx));${refl&&!tide?`{ // 떨어진 자리에서 끓은 거품이 바깥으로 밀려나며 성긴 그물로 풀리고 꺼진다
   float t1=fract(time*.8),t2=fract(time*.8+.5);vec2 o_=e/max(r,.2)*.42;vec4 F=mix(texture2D(fo,P.xz*1.25-o_*(t1-.5)),texture2D(fo,P.xz*1.25-o_*(t2-.5)+.37),abs(t1*2.-1.));float m=clamp(exp(-r*r*3.4)*1.15+exp(-r*1.5)*.42+(F.a-.5)*.35*smoothstep(2.6,.4,r),0.,1.)*smoothstep(2.8,1.2,r);foam=smoothstep(1.-m,1.75-m*.75,F.r*.6+F.g*.45)*(.55+.45*F.g)+exp(-r*r*5.)*.30;tx=.30+.60*F.g+.25*F.b;}`:''}c=mix(c,(scol*vis*.26+${IC?'mix(vec3(.30,.38,.45),envI(P,vec3(0.,1.,0.))*.62,smoothstep(62.,57.,P.x))':'vec3(.30,.38,.45)'})*(.45+.65*tx),clamp(foam,0.,1.)*.88);
  if(lN>0)c+=life(P)*.10;float al=${tide?'smoothstep(-.005,.030,d)*clamp(.55+F,0.,1.)':'clamp(smoothstep(0.,.10,d)*.75+F+foam,0.,1.)'};${RU&&!tide?'al*=smoothstep(20.,11.,dot(P.xz-vec2(410.,-78.),vec2(.61,-.79)));':''}gl_FragColor=vec4(max(air(c,P),0.),al);}`;
- yield;const W_=GO?(yield* makeFall({U,COM,IR,rocks:p.meshes.filter(m=>/^r(rock|ground|stone)$/.test(m.mat)&&!/_lod$/.test(m.name)).map(m=>m.geo)})):p.meshes.some(m=>m.mat==='rfall')?smallFall({U,COM,IR,...(IC?{amb:'vec3(.16,.36,.50)'}:{})}):null;if(W_){mats.rfall=W_.mat;own.push(...W_.own);if(GO)G.add(W_.spray,W_.drops,W_.blow);else if(IC){const F=iceFall({U,COM});own.push(...F.own);G.add(...F.out);for(const m of p.meshes)if(m.mat==='rfall')m.geo.setDrawRange(0,0)}else if(RU){const m=splash({U,COM},[347.33,14.42,-77.02],46,.62,.16);own.push(m.material);G.add(m)}}
+ yield;const W_=GO?(yield* makeFall({U,COM,IR,rocks:p.meshes.filter(m=>/^r(rock|ground|stone)$/.test(m.mat)&&!/_lod$/.test(m.name)).map(m=>m.geo)})):p.meshes.some(m=>m.mat==='rfall')?smallFall({U,COM,IR,...(IC?{amb:'vec3(.16,.36,.50)'}:{})}):null;if(W_){mats.rfall=W_.mat;own.push(...W_.own);if(GO){const B=bow({U,COM});own.push(B.geometry,B.material);G.add(W_.spray,W_.drops,W_.blow,B)}else if(IC){const F=iceFall({U,COM});own.push(...F.own);G.add(...F.out);for(const m of p.meshes)if(m.mat==='rfall')m.geo.setDrawRange(0,0)}else if(RU){const m=splash({U,COM},[347.33,14.42,-77.02],46,.62,.16);own.push(m.material);G.add(m)}}
  const waterG=refl=>COM+SWELL+waterP(H,refl);   // 협곡의 못과 개울
  mats.brook=new THREE.ShaderMaterial({uniforms:U,transparent:true,
   vertexShader:`attribute vec4 col;varying vec3 P;varying vec4 K;void main(){P=position;K=col;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
